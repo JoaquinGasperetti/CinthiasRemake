@@ -287,13 +287,23 @@ class GameLogicTest {
             )
         )
 
-        // App Open protege la primera apertura en frío sin tutorial completado y se activa al volver al primer plano
+        // App Open nunca se muestra al abrir la app (Families Policy), incluso con tutorial completado
         assertFalse(
             AdPacingPolicy.canShowAppOpenAd(
                 isAdLoadedAndValid = true,
                 isShowingFullScreenAd = false,
                 foregroundEventCount = 1,
                 hasCompletedTutorial = false,
+                lastFullScreenDismissedMs = 0L,
+                nowMs = now
+            )
+        )
+        assertFalse(
+            AdPacingPolicy.canShowAppOpenAd(
+                isAdLoadedAndValid = true,
+                isShowingFullScreenAd = false,
+                foregroundEventCount = 1,
+                hasCompletedTutorial = true,
                 lastFullScreenDismissedMs = 0L,
                 nowMs = now
             )

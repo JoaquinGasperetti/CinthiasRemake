@@ -72,6 +72,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hkemtrentainment.cinthiasquestr.CinthiasQuestApp
 import com.hkemtrentainment.cinthiasquestr.R
 import com.hkemtrentainment.cinthiasquestr.ads.AdMobBanner
+import com.hkemtrentainment.cinthiasquestr.ads.RewardedAdActionButton
 import com.hkemtrentainment.cinthiasquestr.ads.findActivity
 import com.hkemtrentainment.cinthiasquestr.audio.GameSound
 import com.hkemtrentainment.cinthiasquestr.data.DailyQuest
@@ -1344,27 +1345,11 @@ private fun DailyStreakCalendarModal(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            ChunkyArcadeButton(
-                onClick = onWatchBonusAd,
-                style = ArcadeButtonStyle.COBALT_MAGIC,
-                cornerRadius = 14.dp,
-                lipHeight = 4.dp,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(
-                    imageVector = Icons.Default.PlayArrow,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                GoldCoinIcon(size = 16.dp)
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = "COFRE EXTRA REAL · VER VIDEO (+80 ORO)",
-                    fontWeight = FontWeight.Black,
-                    fontSize = 11.sp
-                )
-            }
+            RewardedAdActionButton(
+                rewardText = "Ver anuncio · +80 monedas extra",
+                subtitle = "Publicidad externa opcional para recibir oro adicional",
+                onClick = onWatchBonusAd
+            )
         }
     }
 }
@@ -1580,27 +1565,11 @@ private fun DailyQuestsScrollModal(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            ChunkyArcadeButton(
-                onClick = onWatchBonusAd,
-                style = ArcadeButtonStyle.COBALT_MAGIC,
-                cornerRadius = 12.dp,
-                lipHeight = 4.dp,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(
-                    imageVector = Icons.Default.PlayArrow,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                GoldCoinIcon(size = 16.dp)
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = "SUMINISTRO REAL · VER VIDEO (+80 ORO)",
-                    fontWeight = FontWeight.Black,
-                    fontSize = 11.sp
-                )
-            }
+            RewardedAdActionButton(
+                rewardText = "Ver anuncio · +80 monedas extra",
+                subtitle = "Publicidad externa opcional para recibir oro adicional",
+                onClick = onWatchBonusAd
+            )
         }
     }
 }

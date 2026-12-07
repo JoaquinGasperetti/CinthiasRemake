@@ -6,6 +6,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,9 +14,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,11 +24,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.OndemandVideo
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -39,12 +44,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -57,20 +60,113 @@ import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.LoadAdError
 import com.hkemtrentainment.cinthiasquestr.CinthiasQuestApp
-import com.hkemtrentainment.cinthiasquestr.ui.components.ArcadeButtonStyle
-import com.hkemtrentainment.cinthiasquestr.ui.components.ChunkyArcadeButton
-import com.hkemtrentainment.cinthiasquestr.ui.components.ForgedIronPanel
-import com.hkemtrentainment.cinthiasquestr.ui.components.GoldCoinIcon
-import com.hkemtrentainment.cinthiasquestr.ui.components.MedievalPalette
-import com.hkemtrentainment.cinthiasquestr.ui.components.RoyalParchmentCard
-import com.hkemtrentainment.cinthiasquestr.ui.gameboard.CinthiaAnimatedPortrait
-import com.hkemtrentainment.cinthiasquestr.ui.gameboard.CinthiaState
 import kotlinx.coroutines.delay
 
 /**
+ * Paleta neutral exclusiva para superficies publicitarias.
+ * Se diferencia deliberadamente del estilo medieval/pergamino del juego para cumplir
+ * los Google Play Families Ad Format Requirements ("Unclear ads/offers").
+ */
+private object AdSurfacePalette {
+    val ContainerBg = Color(0xFF14171C)
+    val CardBg = Color(0xFF1B2028)
+    val BorderNeutral = Color(0xFF475569)
+    val DividerNeutral = Color(0xFF334155)
+    val BadgeBg = Color(0xFFF59E0B)
+    val BadgeText = Color(0xFF111827)
+    val ActionBg = Color(0xFF2563EB)
+    val TextPrimary = Color(0xFFF8FAFC)
+    val TextSecondary = Color(0xFFCBD5E1)
+    val TextMuted = Color(0xFF94A3B8)
+}
+
+/**
+ * Etiqueta de alta legibilidad ("ANUNCIO" / "PUBLICIDAD") para distinguir cualquier
+ * anuncio o botón de anuncio bonificado del contenido propio del juego.
+ */
+@Composable
+fun AdDisclosureBadge(
+    text: String = "ANUNCIO",
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        color = AdSurfacePalette.BadgeBg,
+        shape = RoundedCornerShape(4.dp),
+        modifier = modifier
+    ) {
+        Text(
+            text = text,
+            color = AdSurfacePalette.BadgeText,
+            fontSize = 9.sp,
+            fontWeight = FontWeight.Black,
+            letterSpacing = 0.8.sp,
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+        )
+    }
+}
+
+/**
+ * Botón dedicado para anuncios bonificados (Rewarded / Rewarded Interstitial),
+ * con estética neutral separada del estilo medieval del juego y etiqueta explícita
+ * "ANUNCIO" para cumplir Google Play Families Ad Format Requirements.
+ */
+@Composable
+fun RewardedAdActionButton(
+    rewardText: String,
+    modifier: Modifier = Modifier,
+    badgeText: String = "ANUNCIO",
+    subtitle: String = "Publicidad externa opcional · Mira un anuncio para obtener esta recompensa",
+    onClick: () -> Unit
+) {
+    Surface(
+        color = AdSurfacePalette.CardBg,
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.5.dp, AdSurfacePalette.BorderNeutral),
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                AdDisclosureBadge(text = badgeText)
+                Icon(
+                    imageVector = Icons.Default.OndemandVideo,
+                    contentDescription = "Anuncio de video",
+                    tint = AdSurfacePalette.TextPrimary,
+                    modifier = Modifier.size(18.dp)
+                )
+                Text(
+                    text = rewardText,
+                    color = AdSurfacePalette.TextPrimary,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            Text(
+                text = subtitle,
+                color = AdSurfacePalette.TextMuted,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Medium
+            )
+        }
+    }
+}
+
+/**
  * Banner Adaptativo Anclado oficial de Google AdMob (`ca-app-pub-2266949018056491/2593606728`)
- * con reserva de altura fija para evitar saltos de interfaz (CLS) y clics accidentales,
- * cumpliendo las políticas de implementación de banners de AdMob.
+ * en un contenedor neutral y claramente etiquetado como "PUBLICIDAD" para separarlo
+ * del contenido e interfaz del juego según Google Play Families Ad Format Requirements.
  */
 @Composable
 fun AdMobBanner(
@@ -82,80 +178,104 @@ fun AdMobBanner(
     val configuration = LocalConfiguration.current
     val adWidthDp = configuration.screenWidthDp.coerceAtLeast(320)
 
-    Box(
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .height(54.dp)
-            .clip(RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp))
-            .background(Color(0xFF120D10).copy(alpha = 0.92f))
-            .border(
-                width = 1.dp,
-                color = MedievalPalette.BrassDark.copy(alpha = 0.55f),
-                shape = RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp)
-            ),
-        contentAlignment = Alignment.Center
+            .background(AdSurfacePalette.ContainerBg)
     ) {
-        if (isPreview) {
+        HorizontalDivider(
+            thickness = 1.dp,
+            color = AdSurfacePalette.DividerNeutral
+        )
+
+        // Franja fija de identificación publicitaria para separar el banner de la UI del juego
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 3.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            AdDisclosureBadge(text = "PUBLICIDAD")
+            Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = "PATROCINIO REAL · ADMOB BANNER (ATP)",
-                color = Color(0xFF7A685D),
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.1.sp
+                text = "Anuncio externo",
+                color = AdSurfacePalette.TextMuted,
+                fontSize = 9.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 0.5.sp
             )
-        } else {
-            var isAdLoaded by remember { mutableStateOf(false) }
-            val adMobManager = remember(context) {
-                (context.applicationContext as? CinthiasQuestApp)?.adMobManager
-            }
+        }
 
-            val adView = remember(context, adUnitId, adWidthDp) {
-                AdView(context).apply {
-                    this.adUnitId = adUnitId
-                    setAdSize(
-                        AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
-                            context,
-                            adWidthDp
-                        )
-                    )
-                    adListener = object : AdListener() {
-                        override fun onAdLoaded() {
-                            isAdLoaded = true
-                        }
-
-                        override fun onAdFailedToLoad(error: LoadAdError) {
-                            isAdLoaded = false
-                        }
-                    }
-                    val request = adMobManager?.buildAtpAdRequest()
-                        ?: com.google.android.gms.ads.AdRequest.Builder().build()
-                    loadAd(request)
-                }
-            }
-
-            DisposableEffect(adView) {
-                onDispose {
-                    try {
-                        adView.destroy()
-                    } catch (_: Exception) {
-                    }
-                }
-            }
-
-            if (!isAdLoaded) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 50.dp)
+                .background(AdSurfacePalette.ContainerBg),
+            contentAlignment = Alignment.Center
+        ) {
+            if (isPreview) {
                 Text(
-                    text = "PATROCINIO REAL · ADMOB ATP",
-                    color = Color(0xFF7A685D),
-                    fontSize = 9.sp,
+                    text = "ESPACIO PUBLICITARIO · ANUNCIO BANNER",
+                    color = AdSurfacePalette.TextMuted,
+                    fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.1.sp
+                    letterSpacing = 0.8.sp
+                )
+            } else {
+                var isAdLoaded by remember { mutableStateOf(false) }
+                val adMobManager = remember(context) {
+                    (context.applicationContext as? CinthiasQuestApp)?.adMobManager
+                }
+
+                val adView = remember(context, adUnitId, adWidthDp) {
+                    AdView(context).apply {
+                        this.adUnitId = adUnitId
+                        setAdSize(
+                            AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
+                                context,
+                                adWidthDp
+                            )
+                        )
+                        adListener = object : AdListener() {
+                            override fun onAdLoaded() {
+                                isAdLoaded = true
+                            }
+
+                            override fun onAdFailedToLoad(error: LoadAdError) {
+                                isAdLoaded = false
+                            }
+                        }
+                        val request = adMobManager?.buildAtpAdRequest()
+                            ?: com.google.android.gms.ads.AdRequest.Builder().build()
+                        loadAd(request)
+                    }
+                }
+
+                DisposableEffect(adView) {
+                    onDispose {
+                        try {
+                            adView.destroy()
+                        } catch (_: Exception) {
+                        }
+                    }
+                }
+
+                if (!isAdLoaded) {
+                    Text(
+                        text = "ANUNCIO",
+                        color = AdSurfacePalette.TextMuted,
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.sp
+                    )
+                }
+
+                AndroidView(
+                    factory = { adView },
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
-
-            AndroidView(
-                factory = { adView },
-                modifier = Modifier.fillMaxWidth()
-            )
         }
     }
 }
@@ -164,17 +284,15 @@ fun AdMobBanner(
  * Pantalla de introducción obligatoria para el formato **Intersticial Bonificado**
  * (`ca-app-pub-2266949018056491/3527414441`).
  *
- * Cumple estrictamente la política de Google AdMob para Rewarded Interstitial Ads:
- * - Anuncia claramente la recompensa que recibirá el jugador (`+60 Monedas de Oro`).
- * - Muestra una cuenta regresiva visible (3 segundos) antes de iniciar el anuncio.
- * - Incluye un botón claro de "Saltar / No, gracias" para cancelar el anuncio antes de que empiece.
- * Ref: https://developers.google.com/admob/android/rewarded-interstitial
+ * Diseñada con estética neutral (sin pergamino ni personajes del juego) para distinguir
+ * claramente la oferta publicitaria del contenido del juego, cumpliendo tanto la política
+ * de Rewarded Interstitial de AdMob como Google Play Families Ad Format Requirements.
  */
 @Composable
 fun RewardedInterstitialIntroDialog(
     rewardCoins: Int = 60,
-    title: String = "BENDICIÓN DE LA CORONA",
-    subtitle: String = "Recibe un tesoro extra viendo un anuncio breve",
+    title: String = "ANUNCIO CON RECOMPENSA",
+    subtitle: String = "Mira un anuncio externo opcional para recibir monedas en el juego.",
     countdownSeconds: Int = 3,
     onStartAdNow: () -> Unit,
     onSkipAd: () -> Unit
@@ -208,101 +326,100 @@ fun RewardedInterstitialIntroDialog(
         },
         properties = DialogProperties(dismissOnBackPress = true, dismissOnClickOutside = false)
     ) {
-        RoyalParchmentCard(
+        Surface(
+            color = AdSurfacePalette.CardBg,
+            shape = RoundedCornerShape(16.dp),
+            border = BorderStroke(1.5.dp, AdSurfacePalette.BorderNeutral),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(8.dp),
-            accentTrimColor = MedievalPalette.GoldBright,
-            contentPadding = PaddingValues(18.dp)
+                .padding(8.dp)
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(18.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Surface(
-                    color = MedievalPalette.IronDark,
-                    shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, MedievalPalette.GoldMid)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    AdDisclosureBadge(text = "PUBLICIDAD")
                     Text(
-                        text = "ANUNCIO BONIFICADO BREVE · ATP",
-                        color = MedievalPalette.GoldBright,
+                        text = "ANUNCIO EXTERNO OPCIONAL",
+                        color = AdSurfacePalette.TextMuted,
                         fontSize = 10.sp,
-                        fontWeight = FontWeight.Black,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.6.sp
                     )
                 }
 
                 Text(
                     text = title,
-                    fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.Black,
-                    fontSize = 19.sp,
-                    color = MedievalPalette.ParchmentTextDark,
+                    fontSize = 18.sp,
+                    color = AdSurfacePalette.TextPrimary,
                     textAlign = TextAlign.Center
                 )
 
                 Text(
                     text = subtitle,
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MedievalPalette.ParchmentTextMuted,
+                    fontWeight = FontWeight.Medium,
+                    color = AdSurfacePalette.TextSecondary,
                     textAlign = TextAlign.Center
                 )
 
-                ForgedIronPanel(
-                    modifier = Modifier.fillMaxWidth(),
-                    cornerRadius = 16.dp,
-                    trimColor = MedievalPalette.GoldBright,
-                    contentPadding = PaddingValues(12.dp)
+                Surface(
+                    color = AdSurfacePalette.ContainerBg,
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, AdSurfacePalette.DividerNeutral),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Surface(
-                            color = Color(0xFF161014),
-                            shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.5.dp, MedievalPalette.GoldBright),
-                            modifier = Modifier.size(56.dp)
+                            color = AdSurfacePalette.CardBg,
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, AdSurfacePalette.BorderNeutral),
+                            modifier = Modifier.size(44.dp)
                         ) {
-                            CinthiaAnimatedPortrait(
-                                state = CinthiaState.CHEERING,
-                                contentDescription = "Cinthia",
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(4.dp)
-                            )
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Default.OndemandVideo,
+                                    contentDescription = "Anuncio",
+                                    tint = AdSurfacePalette.BadgeBg,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
                         }
 
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "RECOMPENSA GARANTIZADA",
-                                color = Color(0xFFD7CCC8),
+                                text = "RECOMPENSA POR VER EL ANUNCIO",
+                                color = AdSurfacePalette.TextMuted,
                                 fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = "+$rewardCoins Monedas de Oro",
+                                color = AdSurfacePalette.BadgeBg,
+                                fontSize = 16.sp,
                                 fontWeight = FontWeight.Black
                             )
                             Spacer(modifier = Modifier.height(2.dp))
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                GoldCoinIcon(size = 20.dp)
-                                Text(
-                                    text = "+$rewardCoins Monedas de Oro",
-                                    color = MedievalPalette.GoldBright,
-                                    fontSize = 16.sp,
-                                    fontWeight = FontWeight.Black
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Comienza automáticamente en ${secondsLeft}s...",
-                                color = Color.White,
+                                text = "El anuncio comienza en ${secondsLeft}s...",
+                                color = AdSurfacePalette.TextPrimary,
                                 fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
                     }
@@ -312,69 +429,71 @@ fun RewardedInterstitialIntroDialog(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(8.dp)
+                        .height(6.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF120C0F))
-                        .border(1.dp, MedievalPalette.BrassFrame, CircleShape)
+                        .background(AdSurfacePalette.ContainerBg)
+                        .border(1.dp, AdSurfacePalette.DividerNeutral, CircleShape)
                 ) {
                     Box(
                         modifier = Modifier
                             .fillMaxHeight()
                             .fillMaxWidth(progressFraction)
                             .clip(CircleShape)
-                            .background(
-                                Brush.horizontalGradient(
-                                    listOf(Color(0xFF43D165), Color(0xFFFFCA28))
-                                )
-                            )
+                            .background(AdSurfacePalette.BadgeBg)
                     )
                 }
 
-                ChunkyArcadeButton(
+                Button(
                     onClick = {
                         if (!hasTriggered) {
                             hasTriggered = true
                             onStartAdNow()
                         }
                     },
-                    style = ArcadeButtonStyle.EMERALD_PLAY,
-                    cornerRadius = 14.dp,
-                    lipHeight = 4.dp,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = AdSurfacePalette.ActionBg,
+                        contentColor = AdSurfacePalette.TextPrimary
+                    ),
+                    shape = RoundedCornerShape(10.dp),
+                    contentPadding = PaddingValues(vertical = 12.dp, horizontal = 14.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(
                         imageVector = Icons.Default.PlayArrow,
                         contentDescription = null,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "VER AHORA Y GANAR +$rewardCoins ORO",
-                        fontWeight = FontWeight.Black,
+                        text = "VER ANUNCIO (+$rewardCoins ORO)",
+                        fontWeight = FontWeight.Bold,
                         fontSize = 12.sp
                     )
                 }
 
-                TextButton(
+                OutlinedButton(
                     onClick = {
                         if (!hasTriggered) {
                             hasTriggered = true
                             onSkipAd()
                         }
                     },
+                    border = BorderStroke(1.dp, AdSurfacePalette.BorderNeutral),
+                    shape = RoundedCornerShape(10.dp),
+                    contentPadding = PaddingValues(vertical = 10.dp, horizontal = 14.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
                         contentDescription = null,
-                        tint = MedievalPalette.ParchmentTextMuted,
+                        tint = AdSurfacePalette.TextSecondary,
                         modifier = Modifier.size(16.dp)
                     )
-                    Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Saltar anuncio y continuar sin bono",
-                        color = MedievalPalette.ParchmentTextMuted,
-                        fontWeight = FontWeight.Bold,
+                        text = "No, gracias · Continuar sin anuncio",
+                        color = AdSurfacePalette.TextSecondary,
+                        fontWeight = FontWeight.SemiBold,
                         fontSize = 12.sp
                     )
                 }

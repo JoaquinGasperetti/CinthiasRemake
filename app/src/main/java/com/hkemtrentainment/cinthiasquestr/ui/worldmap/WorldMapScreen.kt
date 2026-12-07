@@ -123,8 +123,8 @@ fun WorldMapScreen(
     pendingBlessingIntroForLevel?.let { targetLvl ->
         RewardedInterstitialIntroDialog(
             rewardCoins = 60,
-            title = "BENDICIÓN PRE-BATALLA",
-            subtitle = "Recibe +60 Monedas de Oro para el Nivel $targetLvl viendo un anuncio breve",
+            title = "ANUNCIO CON RECOMPENSA",
+            subtitle = "Mira un anuncio externo opcional para recibir +60 monedas antes del Nivel $targetLvl.",
             onStartAdNow = {
                 pendingBlessingIntroForLevel = null
                 adMobManager.showRewardedInterstitialAd(
@@ -203,15 +203,18 @@ fun WorldMapScreen(
             )
         },
         bottomBar = {
-            // Barra fija de acción rápida + Banner Adaptativo AdMob separado visualmente
-            Surface(
-                color = MedievalPalette.IronDark.copy(alpha = 0.96f),
-                border = BorderStroke(1.5.dp, MedievalPalette.BrassFrame),
+            // Barra fija de acción rápida separada físicamente del contenedor neutral de publicidad
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .background(MedievalPalette.DungeonAbyss)
                     .navigationBarsPadding()
             ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
+                Surface(
+                    color = MedievalPalette.IronDark.copy(alpha = 0.96f),
+                    border = BorderStroke(1.5.dp, MedievalPalette.BrassFrame),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -263,9 +266,10 @@ fun WorldMapScreen(
                             )
                         }
                     }
-
-                    AdMobBanner(modifier = Modifier.fillMaxWidth())
                 }
+
+                Spacer(modifier = Modifier.height(6.dp))
+                AdMobBanner(modifier = Modifier.fillMaxWidth())
             }
         }
     ) { innerPadding ->

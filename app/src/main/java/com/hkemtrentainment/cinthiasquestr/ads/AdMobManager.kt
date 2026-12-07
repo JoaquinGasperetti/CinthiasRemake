@@ -93,8 +93,8 @@ object AdPacingPolicy {
         nowMs: Long
     ): Boolean {
         if (!isAdLoadedAndValid || isShowingFullScreenAd) return false
-        // Proteger el primer arranque del jugador nuevo para no dañar la retención D1
-        if (foregroundEventCount <= 1 && !hasCompletedTutorial) return false
+        // Prohibido por Google Play Families Policy: nunca mostrar anuncios al abrir la app por primera vez
+        if (foregroundEventCount <= 1) return false
         if (lastFullScreenDismissedMs > 0L && (nowMs - lastFullScreenDismissedMs) < APP_OPEN_COOLDOWN_MS) {
             return false
         }
@@ -223,8 +223,8 @@ class AdMobManager(
             val requestConfiguration = MobileAds.getRequestConfiguration()
                 .toBuilder()
                 .setMaxAdContentRating(AdPacingPolicy.MAX_CONTENT_RATING_ATP)
-                .setTagForChildDirectedTreatment(RequestConfiguration.TAG_FOR_CHILD_DIRECTED_TREATMENT_UNSPECIFIED)
-                .setTagForUnderAgeOfConsent(RequestConfiguration.TAG_FOR_UNDER_AGE_OF_CONSENT_UNSPECIFIED)
+                .setTagForChildDirectedTreatment(RequestConfiguration.TAG_FOR_CHILD_DIRECTED_TREATMENT_TRUE)
+                .setTagForUnderAgeOfConsent(RequestConfiguration.TAG_FOR_UNDER_AGE_OF_CONSENT_TRUE)
                 .build()
             MobileAds.setRequestConfiguration(requestConfiguration)
         } catch (e: Exception) {
@@ -254,6 +254,7 @@ class AdMobManager(
     fun buildAtpAdRequest(): AdRequest {
         val extras = Bundle().apply {
             putString("max_ad_content_rating", AdPacingPolicy.MAX_CONTENT_RATING_ATP)
+            putString("npa", "1")
         }
         return AdRequest.Builder()
             .addNetworkExtrasBundle(AdMobAdapter::class.java, extras)

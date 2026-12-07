@@ -411,6 +411,7 @@ fun GameBoardScreen(
                         activeBooster = gameState.activeBooster,
                         onBoosterClick = { viewModel.onBoosterSelected(it) }
                     )
+                    Spacer(modifier = Modifier.height(6.dp))
                     AdMobBanner(modifier = Modifier.fillMaxWidth())
                 }
             }
@@ -1098,8 +1099,8 @@ fun GameBoardScreen(
         pendingTransitionBlessingAction?.let { continuation ->
             RewardedInterstitialIntroDialog(
                 rewardCoins = 60,
-                title = "TESORO REAL DE TRANSICIÓN",
-                subtitle = "Recibe +60 Monedas de Oro adicionales antes de continuar",
+                title = "ANUNCIO CON RECOMPENSA",
+                subtitle = "Mira un anuncio externo opcional para recibir +60 monedas antes de continuar.",
                 onStartAdNow = {
                     val nextAction = continuation
                     pendingTransitionBlessingAction = null
@@ -1570,7 +1571,7 @@ fun AdMobPlaceholder() {
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = "PATROCINIO REAL · ADMOB BANNER",
+            text = "PUBLICIDAD · ANUNCIO BANNER",
             color = Color(0xFF7A685D),
             fontSize = 9.sp,
             fontWeight = FontWeight.Bold,

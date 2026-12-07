@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.hkemtrentainment.cinthiasquestr.R
+import com.hkemtrentainment.cinthiasquestr.ads.RewardedAdActionButton
 import com.hkemtrentainment.cinthiasquestr.data.BoardShape
 import com.hkemtrentainment.cinthiasquestr.data.PlayerRepository
 import com.hkemtrentainment.cinthiasquestr.data.WorldRepository
@@ -346,24 +347,13 @@ fun LevelDetailDialog(
                     PreLevelBoosterBadge(type = BoosterType.SHUFFLE, count = shuffleCount)
                 }
 
-                // Botón de Intersticial Bonificado ("Bendición de Batalla") con pantalla introductoria reglamentaria
+                // Botón de Anuncio Bonificado claramente diferenciado del contenido del juego
                 if (!blessingAlreadyClaimed) {
-                    ChunkyArcadeButton(
-                        onClick = onRequestBlessingAd,
-                        style = ArcadeButtonStyle.COBALT_MAGIC,
-                        cornerRadius = 14.dp,
-                        lipHeight = 4.dp,
-                        contentPadding = PaddingValues(vertical = 8.dp, horizontal = 14.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        GoldCoinIcon(size = 16.dp)
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = "BENDICIÓN PRE-BATALLA (+60 ORO · ANUNCIO BREVE)",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Black
-                        )
-                    }
+                    RewardedAdActionButton(
+                        rewardText = "Ver anuncio · +60 monedas extra",
+                        subtitle = "Publicidad externa opcional antes de iniciar el nivel",
+                        onClick = onRequestBlessingAd
+                    )
                 }
 
                 // Botón Táctil 3D para Iniciar la Batalla

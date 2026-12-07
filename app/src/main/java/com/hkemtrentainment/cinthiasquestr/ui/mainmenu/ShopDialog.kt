@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
@@ -36,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.hkemtrentainment.cinthiasquestr.R
+import com.hkemtrentainment.cinthiasquestr.ads.RewardedAdActionButton
 import com.hkemtrentainment.cinthiasquestr.data.PlayerData
 import com.hkemtrentainment.cinthiasquestr.data.PlayerRepository
 import com.hkemtrentainment.cinthiasquestr.ui.components.ArcadeButtonStyle
@@ -189,7 +189,7 @@ fun ShopDialog(
                         GoldCoinIcon(size = 16.dp)
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "LLEVAR LOTE POR $bundleCost (ANTES 370)",
+                            text = "CANJEAR POR $bundleCost MONEDAS (ANTES 370)",
                             fontWeight = FontWeight.Black,
                             fontSize = 11.sp
                         )
@@ -252,30 +252,12 @@ fun ShopDialog(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Botón de Video Bonificado AdMob (+100 Monedas de Oro Gratis) para impulsar eCPM y retención
-            ChunkyArcadeButton(
-                onClick = onWatchAdForCoins,
-                style = ArcadeButtonStyle.COBALT_MAGIC,
-                cornerRadius = 14.dp,
-                lipHeight = 4.dp,
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 9.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(
-                    imageVector = Icons.Default.PlayArrow,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                GoldCoinIcon(size = 16.dp)
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = "TESORO REAL GRATIS · VER VIDEO (+100 ORO)",
-                    fontWeight = FontWeight.Black,
-                    fontSize = 11.sp,
-                    textAlign = TextAlign.Center
-                )
-            }
+            // Botón de Anuncio Bonificado AdMob claramente etiquetado y separado de la tienda
+            RewardedAdActionButton(
+                rewardText = "Ver anuncio · +100 monedas gratis",
+                subtitle = "Publicidad externa opcional para obtener oro en la tienda",
+                onClick = onWatchAdForCoins
+            )
 
             Spacer(modifier = Modifier.height(6.dp))
 

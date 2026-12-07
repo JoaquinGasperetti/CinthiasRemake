@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.hkemtrentainment.cinthiasquestr.ads.RewardedAdActionButton
 import com.hkemtrentainment.cinthiasquestr.ui.components.ArcadeButtonStyle
 import com.hkemtrentainment.cinthiasquestr.ui.components.ChunkyArcadeButton
 import com.hkemtrentainment.cinthiasquestr.ui.components.ForgedIronPanel
@@ -271,23 +272,13 @@ fun VictoryDialog(
                     }
                 }
 
-                // Botón de Duplicar Monedas (Rewarded Video Hook)
+                // Botón de Anuncio Bonificado claramente diferenciado del contenido del juego
                 if (!doubleCoinsClaimed) {
-                    ChunkyArcadeButton(
-                        onClick = onWatchAdClick,
-                        style = ArcadeButtonStyle.ROYAL_GOLD,
-                        cornerRadius = 14.dp,
-                        lipHeight = 4.dp,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        GoldCoinIcon(size = 18.dp)
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = "DUPLICAR BOTÍN (+$earnedCoins ORO EXTRA)",
-                            fontWeight = FontWeight.Black,
-                            fontSize = 12.sp
-                        )
-                    }
+                    RewardedAdActionButton(
+                        rewardText = "Ver anuncio · Duplicar botín (+$earnedCoins oro)",
+                        subtitle = "Publicidad externa opcional para duplicar las monedas de este nivel",
+                        onClick = onWatchAdClick
+                    )
                 }
 
                 ChunkyArcadeButton(

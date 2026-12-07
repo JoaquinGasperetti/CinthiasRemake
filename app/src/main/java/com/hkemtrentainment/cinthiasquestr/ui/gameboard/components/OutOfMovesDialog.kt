@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -42,6 +41,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.hkemtrentainment.cinthiasquestr.ads.RewardedAdActionButton
 import com.hkemtrentainment.cinthiasquestr.ui.components.ArcadeButtonStyle
 import com.hkemtrentainment.cinthiasquestr.ui.components.ChunkyArcadeButton
 import com.hkemtrentainment.cinthiasquestr.ui.components.ForgedIronPanel
@@ -222,26 +222,12 @@ fun OutOfMovesDialog(
                     }
                 }
 
-                // CTA 1: Seguir con +5 Movimientos Gratis (Video Recompensado)
-                ChunkyArcadeButton(
-                    onClick = onWatchAdClick,
-                    style = ArcadeButtonStyle.EMERALD_PLAY,
-                    cornerRadius = 16.dp,
-                    lipHeight = 5.dp,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.PlayArrow,
-                        contentDescription = null,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "+5 MOVIMIENTOS GRATIS (VER VIDEO)",
-                        fontWeight = FontWeight.Black,
-                        fontSize = 13.sp
-                    )
-                }
+                // CTA 1: Anuncio bonificado claramente etiquetado y separado del estilo del juego
+                RewardedAdActionButton(
+                    rewardText = "Ver anuncio · +5 movimientos gratis",
+                    subtitle = "Publicidad externa opcional para continuar esta partida",
+                    onClick = onWatchAdClick
+                )
 
                 // CTA 2: Seguir con Monedas de Oro
                 ChunkyArcadeButton(
