@@ -132,7 +132,7 @@ fun LevelDetailDialog(
                                     else -> world.name.uppercase()
                                 },
                                 color = MedievalPalette.GoldBright,
-                                fontSize = 10.sp,
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.Black,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
                             )
@@ -195,7 +195,7 @@ fun LevelDetailDialog(
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
                                     text = "META REAL",
-                                    fontSize = 10.sp,
+                                    fontSize = 14.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = Color(0xFFD7CCC8)
                                 )
@@ -227,7 +227,7 @@ fun LevelDetailDialog(
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
                                     text = "MOVIMIENTOS",
-                                    fontSize = 10.sp,
+                                    fontSize = 14.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = Color(0xFFD7CCC8)
                                 )
@@ -260,13 +260,13 @@ fun LevelDetailDialog(
                                 Text(
                                     text = "FORMA: ${levelConfig.boardShape.displayName.uppercase()}",
                                     color = MedievalPalette.GoldBright,
-                                    fontSize = 11.sp,
+                                    fontSize = 14.sp,
                                     fontWeight = FontWeight.Black
                                 )
                                 Text(
                                     text = "${levelConfig.boardShape.subtitle} (${levelConfig.boardShape.activeCellCount} casillas · ${levelConfig.activePieceTypes.size} colores)",
                                     color = Color(0xFFE0D0B8),
-                                    fontSize = 10.sp,
+                                    fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
                             }
@@ -298,7 +298,7 @@ fun LevelDetailDialog(
                                     "GANA 2 SEGUIDAS PARA ACTIVAR LA RACHA DE CINTHIA"
                                 },
                                 color = MedievalPalette.ParchmentTextDark,
-                                fontSize = 11.sp,
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.Black,
                                 textAlign = TextAlign.Center
                             )
@@ -326,7 +326,7 @@ fun LevelDetailDialog(
                                     Text(
                                         text = if (active) "✓ $label" else label,
                                         color = if (active) Color.White else MedievalPalette.ParchmentTextMuted,
-                                        fontSize = 10.sp,
+                                        fontSize = 14.sp,
                                         fontWeight = FontWeight.Black,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                     )
@@ -443,7 +443,7 @@ private fun PreLevelBoosterBadge(
         }
         Text(
             text = "${type.displayName} x$count",
-            fontSize = 10.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.ExtraBold,
             color = MedievalPalette.ParchmentTextDark
         )

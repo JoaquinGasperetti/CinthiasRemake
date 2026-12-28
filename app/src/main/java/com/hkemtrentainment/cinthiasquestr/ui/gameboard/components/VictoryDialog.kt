@@ -201,7 +201,7 @@ fun VictoryDialog(
                                 Text(
                                     text = "Bonus de movimientos: +$bonusMovesScore pts",
                                     color = Color(0xFF81C784),
-                                    fontSize = 11.sp,
+                                    fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -239,7 +239,7 @@ fun VictoryDialog(
                             Text(
                                 text = "Racha x$winStreak: Empezarás el próximo nivel con +$nextPowerUps Reliquia${if (nextPowerUps > 1) "s" else ""} en el tablero",
                                 color = MedievalPalette.ParchmentTextDark,
-                                fontSize = 11.sp,
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.ExtraBold
                             )
                         }
@@ -291,7 +291,7 @@ fun VictoryDialog(
                     Text(
                         text = "VOLVER AL MAPA DEL REINO",
                         fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp
+                        fontSize = 16.sp
                     )
                 }
             }

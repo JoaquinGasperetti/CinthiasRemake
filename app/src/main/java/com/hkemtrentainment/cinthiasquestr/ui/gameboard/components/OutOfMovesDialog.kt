@@ -106,7 +106,7 @@ fun OutOfMovesDialog(
                     Text(
                         text = "Saldo disponible: $coins Monedas de Oro",
                         color = Color(0xFFF6EAD4),
-                        fontSize = 11.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -154,7 +154,7 @@ fun OutOfMovesDialog(
                                 )
                                 Text(
                                     text = "Solo faltan $pointsMissing pts para ganar el nivel",
-                                    fontSize = 12.sp,
+                                    fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = MedievalPalette.GoldBright
                                 )
@@ -208,13 +208,13 @@ fun OutOfMovesDialog(
                                 Text(
                                     text = "¡RACHA x$winStreak EN PELIGRO!",
                                     color = MedievalPalette.GoldBright,
-                                    fontSize = 12.sp,
+                                    fontSize = 16.sp,
                                     fontWeight = FontWeight.Black
                                 )
                                 Text(
                                     text = "Si te rindes perderás tus +$lostRelics Reliquias Iniciales gratis.",
                                     color = Color(0xFFFFCCBC),
-                                    fontSize = 11.sp,
+                                    fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
                             }
@@ -243,7 +243,7 @@ fun OutOfMovesDialog(
                     Text(
                         text = "CONTINUAR (+5 MOVS POR $continueCoinCost ORO)",
                         fontWeight = FontWeight.Black,
-                        fontSize = 13.sp
+                        fontSize = 16.sp
                     )
                 }
 
@@ -264,7 +264,7 @@ fun OutOfMovesDialog(
                     Text(
                         text = "REINTENTAR NIVEL DESDE CERO",
                         fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp
+                        fontSize = 16.sp
                     )
                 }
 
@@ -276,7 +276,7 @@ fun OutOfMovesDialog(
                         text = "Volver al Mapa del Reino",
                         color = MedievalPalette.ParchmentTextMuted,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp
+                        fontSize = 16.sp
                     )
                 }
             }

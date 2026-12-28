@@ -113,7 +113,7 @@ fun ShopDialog(
                                 text = "$animatedCoins Monedas de Oro",
                                 color = Color(0xFFB45309),
                                 fontWeight = FontWeight.Black,
-                                fontSize = 12.sp
+                                fontSize = 16.sp
                             )
                         }
                     }
@@ -151,7 +151,7 @@ fun ShopDialog(
                                 Text(
                                     text = "OFERTA REAL · AHORRA 22%",
                                     color = Color.White,
-                                    fontSize = 9.sp,
+                                    fontSize = 14.sp,
                                     fontWeight = FontWeight.Black,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                 )
@@ -166,7 +166,7 @@ fun ShopDialog(
                             Text(
                                 text = "+1 Martillo · +1 Dinamita · +1 Barajar",
                                 color = Color(0xFFD7CCC8),
-                                fontSize = 10.sp
+                                fontSize = 14.sp
                             )
                         }
 
@@ -191,7 +191,7 @@ fun ShopDialog(
                         Text(
                             text = "CANJEAR POR $bundleCost MONEDAS (ANTES 370)",
                             fontWeight = FontWeight.Black,
-                            fontSize = 11.sp
+                            fontSize = 14.sp
                         )
                     }
                 }
@@ -243,7 +243,7 @@ fun ShopDialog(
                         text = shopMessage,
                         color = Color.White,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 11.sp,
+                        fontSize = 14.sp,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                     )
@@ -280,7 +280,7 @@ fun ShopDialog(
                         "COFRE DÍA ${playerData.dailyLoginStreak}/7 RECLAMADO · VUELVE MAÑANA"
                     },
                     fontWeight = FontWeight.Black,
-                    fontSize = 11.sp,
+                    fontSize = 14.sp,
                     textAlign = TextAlign.Center
                 )
             }
@@ -336,7 +336,7 @@ private fun ShopBoosterRow(
                         Text(
                             text = title,
                             fontWeight = FontWeight.Black,
-                            fontSize = 13.sp,
+                            fontSize = 16.sp,
                             color = MedievalPalette.ParchmentTextDark
                         )
                         Surface(
@@ -346,7 +346,7 @@ private fun ShopBoosterRow(
                             Text(
                                 text = "x$ownedCount",
                                 fontWeight = FontWeight.Black,
-                                fontSize = 10.sp,
+                                fontSize = 14.sp,
                                 color = MedievalPalette.ParchmentTextDark,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
                             )
@@ -354,7 +354,7 @@ private fun ShopBoosterRow(
                     }
                     Text(
                         text = description,
-                        fontSize = 10.sp,
+                        fontSize = 14.sp,
                         color = MedievalPalette.ParchmentTextMuted
                     )
                 }
@@ -376,7 +376,7 @@ private fun ShopBoosterRow(
                 Text(
                     text = "$price",
                     fontWeight = FontWeight.Black,
-                    fontSize = 12.sp
+                    fontSize = 16.sp
                 )
             }
         }

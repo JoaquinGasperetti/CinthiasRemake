@@ -149,10 +149,46 @@ class GameLogicTest {
         val allUniqueFrames = CinthiaState.entries.flatMap { it.frames }.toSet()
         assertEquals("All 37 sprite frames across IDLE, CHEERING, WORRIED, and SAD must be unique", 37, allUniqueFrames.size)
 
-        assertTrue(CinthiaState.CHEERING.isTallCanvas)
-        assertFalse(CinthiaState.IDLE.isTallCanvas)
-        assertFalse(CinthiaState.WORRIED.isTallCanvas)
-        assertFalse(CinthiaState.SAD.isTallCanvas)
+    }
+
+    @Test
+    fun `Cinthia frames share a canvas with transparent margins`() {
+        val directory = java.io.File("src/main/res/drawable-nodpi")
+        val frames = directory.listFiles { file ->
+            file.name.startsWith("cinthia_") && !file.name.startsWith("cinthia_game_") && file.extension == "png"
+        } ?: error("Sprite directory not found")
+        assertEquals(37, frames.size)
+        for (frame in frames) {
+            val image = javax.imageio.ImageIO.read(frame)
+            assertEquals(frame.name, 576, image.width)
+            assertEquals(frame.name, 640, image.height)
+            var hasPixels = false
+            for (y in 0 until image.height) {
+                for (x in 0 until image.width) {
+                    if ((image.getRGB(x, y) ushr 24) != 0) {
+                        hasPixels = true
+                        assertTrue(frame.name, x > 0 && y > 0 && x < image.width - 1 && y < image.height - 1)
+                    }
+                }
+            }
+            assertTrue(frame.name, hasPixels)
+        }
+    }
+
+    @Test
+    fun `gameplay animation frames retain the same canvas and scale`() {
+        val directory = java.io.File("src/main/res/drawable-nodpi")
+        val frames = directory.listFiles { file ->
+            file.name.startsWith("cinthia_game_") && file.extension == "png"
+        } ?: error("Sprite directory not found")
+        assertEquals(37, frames.size)
+        for (frame in frames) {
+            val image = javax.imageio.ImageIO.read(frame)
+            assertEquals(frame.name, 528, image.width)
+            assertEquals(frame.name, 640, image.height)
+            assertEquals(frame.name, 0, image.getRGB(0, 0) ushr 24)
+            assertEquals(frame.name, 0, image.getRGB(527, 639) ushr 24)
+        }
     }
 
     @Test

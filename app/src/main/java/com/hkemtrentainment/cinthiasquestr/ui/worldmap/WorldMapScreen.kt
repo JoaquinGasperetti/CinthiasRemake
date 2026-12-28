@@ -227,14 +227,14 @@ fun WorldMapScreen(
                             Text(
                                 text = "FRENTE DE BATALLA ACTUAL",
                                 color = MedievalPalette.GoldBright,
-                                fontSize = 10.sp,
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.Black,
                                 letterSpacing = 1.sp
                             )
                             Text(
                                 text = "Nv.${uiState.maxUnlockedLevel} · ${activeLevelConfig.levelTitle} (${activeLevelConfig.boardShape.displayName})",
                                 color = Color.White,
-                                fontSize = 13.sp,
+                                fontSize = 16.sp,
                                 fontWeight = FontWeight.ExtraBold
                             )
                         }
@@ -262,7 +262,7 @@ fun WorldMapScreen(
                             Text(
                                 text = "NIVEL ${uiState.maxUnlockedLevel}",
                                 fontWeight = FontWeight.Black,
-                                fontSize = 13.sp
+                                fontSize = 16.sp
                             )
                         }
                     }
@@ -292,9 +292,9 @@ fun WorldMapScreen(
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(
-                                Color(0xFF140E12).copy(alpha = 0.85f),
-                                Color(0xFF21171D).copy(alpha = 0.78f),
-                                Color(0xFF120C0F).copy(alpha = 0.92f)
+                                Color(0xFF29204D).copy(alpha = 0.78f),
+                                Color(0xFF20556A).copy(alpha = 0.65f),
+                                Color(0xFF272044).copy(alpha = 0.88f)
                             )
                         )
                     )
@@ -427,121 +427,32 @@ fun WorldMapTopBar(
     onBackClick: () -> Unit
 ) {
     Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .statusBarsPadding(),
+        modifier = Modifier.fillMaxWidth().statusBarsPadding(),
         color = MedievalPalette.IronDark,
-        border = BorderStroke(1.5.dp, MedievalPalette.BrassFrame),
-        shadowElevation = 8.dp
+        border = BorderStroke(1.5.dp, MedievalPalette.BrassFrame)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 8.dp),
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Surface(
-                    color = MedievalPalette.IronSlate,
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.5.dp, MedievalPalette.GoldMid),
-                    modifier = Modifier.size(38.dp)
-                ) {
-                    IconButton(onClick = onBackClick) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Volver al Salón Real",
-                            tint = MedievalPalette.GoldBright,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-
-                Column {
-                    Text(
-                        text = "MAPA DEL REINO",
-                        fontWeight = FontWeight.Black,
-                        color = MedievalPalette.GoldBright,
-                        fontSize = 14.sp,
-                        fontFamily = FontFamily.Serif
-                    )
-                    Text(
-                        text = "25 Niveles · 16 Formas de Tablero",
-                        color = Color(0xFFD7CCC8),
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            IconButton(onClick = onBackClick, modifier = Modifier.size(48.dp)) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver al menú",
+                    tint = MedievalPalette.GoldBright, modifier = Modifier.size(28.dp))
             }
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                if (winStreak > 0) {
-                    Surface(
-                        color = Color(0xFF1A1215),
-                        shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.5.dp, Color(0xFFFF7043))
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            StreakFlameIcon(size = 15.dp)
-                            Text(
-                                text = "x$winStreak",
-                                color = Color(0xFFFFCC80),
-                                fontWeight = FontWeight.Black,
-                                fontSize = 12.sp
-                            )
-                        }
-                    }
+            Column(Modifier.weight(1f)) {
+                Text("Mapa del reino", color = MedievalPalette.GoldBright,
+                    fontSize = 18.sp, fontWeight = FontWeight.Black)
+                Text("Elige un nivel", color = Color.White, fontSize = 14.sp)
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                Row(verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    RoyalStarIcon(filled = true, size = 20.dp)
+                    Text("$totalStars/75", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 }
-
-                Surface(
-                    color = Color(0xFF1A1215),
-                    shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.5.dp, MedievalPalette.BrassFrame)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        RoyalStarIcon(filled = true, size = 15.dp)
-                        Text(
-                            text = "$totalStars/75",
-                            color = Color.White,
-                            fontWeight = FontWeight.Black,
-                            fontSize = 12.sp
-                        )
-                    }
-                }
-
-                Surface(
-                    color = Color(0xFF1A1215),
-                    shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.5.dp, MedievalPalette.GoldMid)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        GoldCoinIcon(size = 15.dp)
-                        Text(
-                            text = "$coins",
-                            color = MedievalPalette.GoldBright,
-                            fontWeight = FontWeight.Black,
-                            fontSize = 12.sp
-                        )
-                    }
+                Row(verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    GoldCoinIcon(size = 20.dp)
+                    Text("$coins", color = MedievalPalette.GoldBright, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -558,7 +469,7 @@ fun WorldTabsRow(
     LazyRow(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color(0xFF181115))
+            .background(MedievalPalette.IronDark)
             .padding(vertical = 8.dp, horizontal = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -568,7 +479,7 @@ fun WorldTabsRow(
             val worldStars = (world.startLevel..world.endLevel).sumOf { levelStars[it] ?: 0 }
 
             Surface(
-                color = if (isSelected) world.primaryColor else MedievalPalette.IronDark,
+                color = if (isSelected) Color(0xFF514B78) else MedievalPalette.IronDark,
                 shape = RoundedCornerShape(14.dp),
                 border = BorderStroke(
                     width = if (isSelected) 2.dp else 1.dp,
@@ -595,13 +506,13 @@ fun WorldTabsRow(
                         text = "M${world.id} · ${world.name}",
                         color = if (isSelected) Color.White else Color(0xFFF6EAD4),
                         fontWeight = if (isSelected) FontWeight.Black else FontWeight.Bold,
-                        fontSize = 11.sp
+                        fontSize = 14.sp
                     )
                     Text(
                         text = "$worldStars/15",
                         color = if (isSelected) MedievalPalette.GoldBright else Color(0xFFBDB3B8),
                         fontWeight = FontWeight.Black,
-                        fontSize = 10.sp
+                        fontSize = 14.sp
                     )
                 }
             }
@@ -664,7 +575,7 @@ fun WorldBannerHeader(
                         Text(
                             text = "REGIÓN ${world.id} · NIVELES ${world.startLevel}-${world.endLevel}",
                             color = MedievalPalette.GoldBright,
-                            fontSize = 10.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Black,
                             letterSpacing = 1.4.sp
                         )
@@ -678,7 +589,7 @@ fun WorldBannerHeader(
                         Text(
                             text = world.description,
                             color = Color.White.copy(alpha = 0.88f),
-                            fontSize = 11.sp
+                            fontSize = 14.sp
                         )
                     }
                 }
@@ -721,7 +632,7 @@ fun WorldBannerHeader(
                     Text(
                         text = "$earnedStars/$maxStars",
                         color = Color.White,
-                        fontSize = 11.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Black
                     )
                 }
@@ -828,7 +739,7 @@ fun LevelNodeItem(
                     )
                     Text(
                         text = "AQUÍ",
-                        fontSize = 10.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Black,
                         color = MedievalPalette.GoldBright
                     )

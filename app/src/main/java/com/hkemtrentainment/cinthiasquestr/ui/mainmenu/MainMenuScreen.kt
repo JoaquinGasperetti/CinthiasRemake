@@ -11,12 +11,16 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -36,6 +40,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.Store
+import androidx.compose.material.icons.automirrored.filled.Help
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
@@ -95,6 +102,7 @@ import com.hkemtrentainment.cinthiasquestr.ui.components.StreakFlameIcon
 import com.hkemtrentainment.cinthiasquestr.ui.components.TorchEmbersOverlay
 import com.hkemtrentainment.cinthiasquestr.ui.components.TreasureChestIcon
 import com.hkemtrentainment.cinthiasquestr.ui.gameboard.BoosterType
+import com.hkemtrentainment.cinthiasquestr.ui.gameboard.CinthiaAnimatedPortrait
 import com.hkemtrentainment.cinthiasquestr.ui.gameboard.CinthiaState
 import com.hkemtrentainment.cinthiasquestr.ui.tutorial.TutorialDialog
 import kotlinx.coroutines.delay
@@ -284,40 +292,24 @@ fun MainMenuScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // 1. Escenario Diegético de Mazmorra Real (`bg_game.png`) + Viñeta Cinemática + Brasas a 60fps
         Image(
             painter = painterResource(id = R.drawable.bg_game),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()
         )
-
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            Color(0xFF0E0A0D).copy(alpha = 0.65f),
-                            Color.Transparent,
-                            Color(0xFF0E0A0D).copy(alpha = 0.45f),
-                            Color(0xFF0E0A0D).copy(alpha = 0.90f)
-                        )
-                    )
+            Modifier.fillMaxSize().background(
+                Brush.verticalGradient(
+                    listOf(Color(0xFF29204D).copy(alpha = 0.75f),
+                        Color(0xFF164D60).copy(alpha = 0.60f),
+                        Color(0xFF272044).copy(alpha = 0.94f))
                 )
+            )
         )
-
-        TorchEmbersOverlay()
-
-        // 2. Estructura Principal del Hub de Retención (Sin Scroll Vertical, Todo al Alcance de 1 Toque)
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding(),
-            verticalArrangement = Arrangement.SpaceBetween
+            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
         ) {
-            // A. TOP HUD BAR: Rango de Caballera, Estrellas y Monedas con Acceso a la Armería
             HubTopHudBar(
                 playerData = playerData,
                 animatedCoins = animatedCoins,
@@ -325,35 +317,29 @@ fun MainMenuScreen(
                 onOpenShop = {
                     soundManager.play(GameSound.TILE_SELECT)
                     adMobManager.recordUserAction()
-                    if (playerData.hapticsEnabled) {
-                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    }
                     viewModel.openShop()
                 },
-                onOpenQuests = {
-                    soundManager.play(GameSound.TILE_SELECT)
-                    adMobManager.recordUserAction()
-                    viewModel.openModal(ActiveHubModal.QUESTS_SCROLL)
-                }
             )
-
-            // B. ESCENARIO CENTRAL: Emblema Real + Docks Laterales Live-Ops + Cinthia Interactiva
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .padding(horizontal = 12.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                // Emblema Heráldico Superior
-                RoyalTitleCrest(
-                    currentWorldName = currentWorld.name,
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = 4.dp)
+            Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+                HomePlayButton(
+                    level = playerData.level,
+                    worldName = currentWorld.name,
+                    difficulty = if (isBossLevel) "Jefe" else if (isHardLevel) "Difícil" else null,
+                    onClick = {
+                        soundManager.play(GameSound.MATCH_SUCCESS_GEM)
+                        adMobManager.recordUserAction()
+                        if (playerData.hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onQuickPlayLevelClick(playerData.level)
+                    }
                 )
-
-                // Cinthia Animada e Interactiva en el Centro del Salón
+            }
+            Column(
+                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                RoyalTitleCrest(currentWorldName = currentWorld.name)
                 InteractiveHeroShowcase(
                     level = playerData.level,
                     worldName = currentWorld.name,
@@ -361,190 +347,101 @@ fun MainMenuScreen(
                     dialogueIndex = uiState.cinthiaDialogueIndex,
                     onHeroTap = {
                         soundManager.play(GameSound.KNIGHT_CHEER_COMBO)
-                        if (playerData.hapticsEnabled) {
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        }
                         viewModel.cycleCinthiaDialogue()
                     },
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .padding(top = 44.dp)
-                )
-
-                // DOCK LATERAL IZQUIERDO: Cofre de Estrellas + Racha de la Caballera
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .padding(top = 36.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    SideDockActionButton(
-                        label = "Cofre Real",
-                        progressText = "${playerData.totalStars}/${playerData.nextStarChestTarget}",
-                        hasAlert = playerData.canClaimStarChest,
-                        accentColor = Color(0xFFFFCA28),
-                        onClick = {
-                            adMobManager.recordUserAction()
-                            if (playerData.canClaimStarChest) {
-                                soundManager.play(GameSound.AWARD_GOLD)
-                                if (playerData.hapticsEnabled) {
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                }
-                                viewModel.claimStarChest()
-                            } else {
-                                soundManager.play(GameSound.TILE_SELECT)
-                                viewModel.openModal(ActiveHubModal.QUESTS_SCROLL)
-                            }
-                        }
-                    ) {
-                        TreasureChestIcon(
-                            isOpen = playerData.canClaimStarChest,
-                            isRoyalGold = true,
-                            size = 32.dp
-                        )
-                    }
-
-                    SideDockActionButton(
-                        label = "Racha",
-                        progressText = "x${playerData.winStreak} Activa",
-                        hasAlert = false,
-                        accentColor = if (playerData.winStreak > 0) Color(0xFFFF7043) else Color(0xFF90A4AE),
-                        onClick = {
-                            soundManager.play(GameSound.TILE_SELECT)
-                            adMobManager.recordUserAction()
-                            viewModel.openModal(ActiveHubModal.STREAK_BLESSING)
-                        }
-                    ) {
-                        StreakFlameIcon(size = 30.dp)
-                    }
-
-                    SideDockActionButton(
-                        label = "Tutorial",
-                        progressText = if (!playerData.hasCompletedTutorial) "¡NUEVO!" else "Guía 6/6",
-                        hasAlert = !playerData.hasCompletedTutorial,
-                        accentColor = Color(0xFF4FC3F7),
-                        onClick = {
-                            soundManager.play(GameSound.TILE_SELECT)
-                            adMobManager.recordUserAction()
-                            viewModel.openModal(ActiveHubModal.TUTORIAL_GUIDE)
-                        }
-                    ) {
-                        QuestScrollIcon(size = 28.dp)
-                    }
-                }
-
-                // DOCK LATERAL DERECHO: Racha Diaria 7D + Pergamino de Misiones
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .padding(top = 36.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    SideDockActionButton(
-                        label = "Regalo 7D",
-                        progressText = if (playerData.canClaimDailyReward) "¡LISTO!" else "Día ${playerData.dailyLoginStreak}/7",
-                        hasAlert = playerData.canClaimDailyReward,
-                        accentColor = if (playerData.canClaimDailyReward) Color(0xFF69F0AE) else Color(0xFFFFD54F),
-                        onClick = {
-                            soundManager.play(GameSound.TILE_SELECT)
-                            adMobManager.recordUserAction()
-                            viewModel.openModal(ActiveHubModal.DAILY_CALENDAR)
-                        }
-                    ) {
-                        TreasureChestIcon(
-                            isOpen = playerData.canClaimDailyReward,
-                            isRoyalGold = false,
-                            size = 32.dp
-                        )
-                    }
-
-                    SideDockActionButton(
-                        label = "Misiones",
-                        progressText = "$completedQuestsCount/${activeQuests.size}",
-                        hasAlert = claimableQuestsCount > 0,
-                        accentColor = if (claimableQuestsCount > 0) Color(0xFF69F0AE) else Color(0xFF4FC3F7),
-                        onClick = {
-                            soundManager.play(GameSound.TILE_SELECT)
-                            adMobManager.recordUserAction()
-                            viewModel.openModal(ActiveHubModal.QUESTS_SCROLL)
-                        }
-                    ) {
-                        QuestScrollIcon(size = 30.dp)
-                    }
-                }
-            }
-
-            // C. ZONA INFERIOR DE ACCIÓN: Barra de Cofre de Estrellas + Botón Gigante 1-Tap Play + Dock de Navegación + Banner AdMob
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                // Barra de Progreso Rápido de Meta-Progresión (Cofre de Estrellas + Misión Activa)
-                StarChestProgressStrip(
-                    playerData = playerData,
-                    bannerMessage = uiState.questBannerMessage,
-                    onClick = {
-                        adMobManager.recordUserAction()
-                        if (playerData.canClaimStarChest) {
-                            soundManager.play(GameSound.AWARD_GOLD)
-                            viewModel.claimStarChest()
-                        } else {
-                            soundManager.play(GameSound.TILE_SELECT)
-                            viewModel.openModal(ActiveHubModal.QUESTS_SCROLL)
-                        }
-                    }
-                )
-
-                // CTA PRINCIPAL DE ALTA CONVERSIÓN: 1-Tap Play directo al nivel actual + Navegación a Mapa y Armería
-                PrimaryBattleActionDeck(
-                    currentLevel = playerData.level,
-                    worldName = currentWorld.name,
-                    isBossLevel = isBossLevel,
-                    isHardLevel = isHardLevel,
-                    winStreak = playerData.winStreak,
-                    canClaimDaily = playerData.canClaimDailyReward,
-                    claimableQuestsCount = claimableQuestsCount + (if (playerData.canClaimStarChest) 1 else 0),
-                    onQuickPlayClick = {
-                        soundManager.play(GameSound.MATCH_SUCCESS_GEM)
-                        adMobManager.recordUserAction()
-                        if (playerData.hapticsEnabled) {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        }
-                        onQuickPlayLevelClick(playerData.level)
-                    },
-                    onWorldMapClick = {
-                        soundManager.play(GameSound.TILE_SELECT)
-                        adMobManager.recordUserAction()
-                        if (playerData.hapticsEnabled) {
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        }
-                        onPlayClick()
-                    },
-                    onShopClick = {
-                        soundManager.play(GameSound.TILE_SELECT)
-                        adMobManager.recordUserAction()
-                        if (playerData.hapticsEnabled) {
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        }
-                        viewModel.openShop()
-                    },
-                    onQuestsClick = {
-                        soundManager.play(GameSound.TILE_SELECT)
-                        adMobManager.recordUserAction()
-                        viewModel.openModal(ActiveHubModal.QUESTS_SCROLL)
-                    }
-                )
-
-                // Banner Adaptativo Anclado Real de Google AdMob (ATP / Clasificación G)
-                AdMobBanner(
                     modifier = Modifier.fillMaxWidth()
                 )
+                Text(
+                    "Explorar", color = Color.White, fontSize = 20.sp,
+                    fontWeight = FontWeight.Black,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    HomeActionTile("Mapa", "Elegir nivel", Color(0xFF6750A4), Modifier.weight(1f),
+                        onClick = {
+                            soundManager.play(GameSound.TILE_SELECT)
+                            adMobManager.recordUserAction()
+                            onPlayClick()
+                        }) { Icon(Icons.Default.Map, contentDescription = null, tint = Color.White, modifier = Modifier.size(36.dp)) }
+                    HomeActionTile("Armería", "Comprar objetos", Color(0xFF087F8C), Modifier.weight(1f),
+                        onClick = {
+                            soundManager.play(GameSound.TILE_SELECT)
+                            adMobManager.recordUserAction()
+                            viewModel.openShop()
+                        }) { Icon(Icons.Default.Store, contentDescription = null, tint = Color.White, modifier = Modifier.size(36.dp)) }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    HomeActionTile("Misiones", "$completedQuestsCount de ${activeQuests.size} completadas",
+                        Color(0xFFB04B32), Modifier.weight(1f),
+                        onClick = {
+                            soundManager.play(GameSound.TILE_SELECT)
+                            adMobManager.recordUserAction()
+                            viewModel.openModal(ActiveHubModal.QUESTS_SCROLL)
+                        }) { QuestScrollIcon(size = 36.dp) }
+                    HomeActionTile("Regalo diario", if (playerData.canClaimDailyReward) "Disponible" else "Día ${playerData.dailyLoginStreak}/7",
+                        Color(0xFF8D4388), Modifier.weight(1f),
+                        onClick = {
+                            soundManager.play(GameSound.TILE_SELECT)
+                            viewModel.openModal(ActiveHubModal.DAILY_CALENDAR)
+                        }) { TreasureChestIcon(isOpen = playerData.canClaimDailyReward, isRoyalGold = false, size = 34.dp) }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    HomeActionTile("Racha", "Actual x${playerData.winStreak}", Color(0xFFB65323), Modifier.weight(1f),
+                        onClick = {
+                            soundManager.play(GameSound.TILE_SELECT)
+                            viewModel.openModal(ActiveHubModal.STREAK_BLESSING)
+                        }) { StreakFlameIcon(size = 34.dp) }
+                    HomeActionTile("Guía", "Cómo jugar", Color(0xFF3068A1), Modifier.weight(1f),
+                        onClick = {
+                            soundManager.play(GameSound.TILE_SELECT)
+                            viewModel.openModal(ActiveHubModal.TUTORIAL_GUIDE)
+                        }) { Icon(Icons.AutoMirrored.Filled.Help, contentDescription = null, tint = Color.White, modifier = Modifier.size(36.dp)) }
+                }
+                StarChestProgressStrip(playerData, uiState.questBannerMessage) {
+                    soundManager.play(GameSound.TILE_SELECT)
+                    if (playerData.canClaimStarChest) viewModel.claimStarChest()
+                    else viewModel.openModal(ActiveHubModal.QUESTS_SCROLL)
+                }
             }
+            AdMobBanner(modifier = Modifier.fillMaxWidth())
+        }
+    }
+}
+
+@Composable
+private fun HomePlayButton(level: Int, worldName: String, difficulty: String?, onClick: () -> Unit) {
+    ChunkyArcadeButton(
+        onClick = onClick, style = ArcadeButtonStyle.EMERALD_PLAY,
+        modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)
+    ) {
+        Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(32.dp))
+        Spacer(Modifier.width(12.dp))
+        Column {
+            Text("Jugar nivel $level", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
+            Text(worldName + (difficulty?.let { " · $it" } ?: ""), color = Color.White,
+                fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+private fun HomeActionTile(
+    title: String, subtitle: String, color: Color, modifier: Modifier = Modifier,
+    onClick: () -> Unit, icon: @Composable () -> Unit
+) {
+    Surface(
+        modifier = modifier.heightIn(min = 84.dp).clickable(onClick = onClick),
+        color = color, shape = RoundedCornerShape(18.dp),
+        border = BorderStroke(2.dp, Color.White.copy(alpha = 0.32f)),
+        shadowElevation = 4.dp
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                icon()
+                Text(title, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Black)
+            }
+            Text(subtitle, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
         }
     }
 }
@@ -554,191 +451,67 @@ private fun HubTopHudBar(
     playerData: PlayerData,
     animatedCoins: Int,
     animatedStars: Int,
-    onOpenShop: () -> Unit,
-    onOpenQuests: () -> Unit
+    onOpenShop: () -> Unit
 ) {
-    val rankInfo = remember(playerData.totalStars) { playerData.getKnightRankInfo() }
-
+    val rank = remember(playerData.totalStars) { playerData.getKnightRankInfo() }
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // Insignia de Rango de Caballera (Meta-progresión de cuenta)
         Surface(
-            color = MedievalPalette.IronDark.copy(alpha = 0.94f),
-            shape = RoundedCornerShape(16.dp),
-            border = BorderStroke(2.dp, MedievalPalette.BrassFrame),
-            modifier = Modifier
-                .shadow(6.dp, RoundedCornerShape(16.dp))
-                .clickable(onClick = onOpenQuests)
+            modifier = Modifier.weight(1f),
+            color = MedievalPalette.IronDark,
+            shape = RoundedCornerShape(14.dp),
+            border = BorderStroke(1.5.dp, MedievalPalette.GoldMid)
         ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            Row(Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                KnightShieldIcon(rankTier = rankInfo.tier, size = 30.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                KnightShieldIcon(rankTier = rank.tier, size = 28.dp)
                 Column {
-                    Text(
-                        text = rankInfo.title.uppercase(),
-                        color = MedievalPalette.GoldBright,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Black,
-                        maxLines = 1
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .width(64.dp)
-                                .height(6.dp)
-                                .clip(CircleShape)
-                                .background(Color(0xFF120D0F))
-                                .border(0.8.dp, MedievalPalette.BrassFrame, CircleShape)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxHeight()
-                                    .fillMaxWidth(rankInfo.progressFraction)
-                                    .background(
-                                        Brush.horizontalGradient(
-                                            listOf(Color(0xFF4FC3F7), Color(0xFFFFCA28))
-                                        )
-                                    )
-                            )
-                        }
-                        Text(
-                            text = " Rango ${rankInfo.tier}",
-                            color = Color(0xFFD7CCC8),
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+                    Text("Rango ${rank.tier}", color = MedievalPalette.GoldBright,
+                        fontSize = 16.sp, fontWeight = FontWeight.Black)
+                    Text(rank.title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
                 }
             }
         }
-
-        // Contadores de Estrellas y Monedas de Oro
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            // Contador de Estrellas
-            Surface(
-                color = MedievalPalette.IronDark.copy(alpha = 0.94f),
-                shape = RoundedCornerShape(16.dp),
-                border = BorderStroke(2.dp, MedievalPalette.BrassFrame),
-                modifier = Modifier.shadow(6.dp, RoundedCornerShape(16.dp))
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    RoyalStarIcon(filled = true, size = 18.dp)
-                    Text(
-                        text = "$animatedStars",
-                        color = Color.White,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Black
-                    )
-                }
+        Surface(color = MedievalPalette.IronDark, shape = RoundedCornerShape(14.dp),
+            border = BorderStroke(1.5.dp, MedievalPalette.BrassFrame)) {
+            Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                RoyalStarIcon(filled = true, size = 22.dp)
+                Text("$animatedStars", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Black)
             }
-
-            // Contador de Monedas + Botón "+" a la Armería
-            Surface(
-                color = MedievalPalette.IronDark.copy(alpha = 0.94f),
-                shape = RoundedCornerShape(16.dp),
-                border = BorderStroke(2.dp, MedievalPalette.GoldMid),
-                modifier = Modifier
-                    .shadow(6.dp, RoundedCornerShape(16.dp))
-                    .clickable(onClick = onOpenShop)
-            ) {
-                Row(
-                    modifier = Modifier.padding(start = 10.dp, end = 6.dp, top = 5.dp, bottom = 5.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    GoldCoinIcon(size = 18.dp)
-                    Text(
-                        text = "$animatedCoins",
-                        color = MedievalPalette.GoldBright,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Black
-                    )
-                    Box(
-                        modifier = Modifier
-                            .size(20.dp)
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(MedievalPalette.EmeraldTop)
-                            .border(1.dp, MedievalPalette.InkOutline, RoundedCornerShape(6.dp)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "+",
-                            color = Color.White,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Black
-                        )
-                    }
-                }
+        }
+        Surface(onClick = onOpenShop, color = Color(0xFF086A50), shape = RoundedCornerShape(14.dp),
+            border = BorderStroke(1.5.dp, MedievalPalette.GoldMid)) {
+            Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                GoldCoinIcon(size = 22.dp)
+                Text("$animatedCoins +", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Black)
             }
         }
     }
 }
 
 @Composable
-private fun RoyalTitleCrest(
-    currentWorldName: String,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally
+private fun RoyalTitleCrest(currentWorldName: String) {
+    ForgedIronPanel(
+        cornerRadius = 22.dp,
+        trimColor = MedievalPalette.GoldMid,
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp)
     ) {
-        ForgedIronPanel(
-            cornerRadius = 22.dp,
-            trimColor = MedievalPalette.GoldMid,
-            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Image(
-                    painter = painterResource(id = R.drawable.gem_red),
-                    contentDescription = null,
-                    modifier = Modifier.size(24.dp)
-                )
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = "CINTHIA'S QUEST",
-                        fontFamily = FontFamily.Serif,
-                        fontWeight = FontWeight.Black,
-                        fontSize = 21.sp,
-                        letterSpacing = 1.2.sp,
-                        color = MedievalPalette.GoldBright
-                    )
-                    Text(
-                        text = "CRÓNICAS DE $currentWorldName".uppercase(),
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 1.6.sp,
-                        color = Color(0xFFD7CCC8)
-                    )
-                }
-                Image(
-                    painter = painterResource(id = R.drawable.gem_blue),
-                    contentDescription = null,
-                    modifier = Modifier.size(24.dp)
-                )
+        Row(verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Image(painterResource(R.drawable.gem_red), contentDescription = null, modifier = Modifier.size(24.dp))
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("CINTHIA'S QUEST", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Black,
+                    fontSize = 21.sp, letterSpacing = 1.2.sp, color = MedievalPalette.GoldBright)
+                Text("CRÓNICAS DE $currentWorldName".uppercase(), fontSize = 14.sp,
+                    fontWeight = FontWeight.ExtraBold, color = Color(0xFFD7CCC8))
             }
+            Image(painterResource(R.drawable.gem_blue), contentDescription = null, modifier = Modifier.size(24.dp))
         }
     }
 }
@@ -762,30 +535,6 @@ private fun InteractiveHeroShowcase(
     }
 
     val heroState = if (isCheeringTap) CinthiaState.CHEERING else CinthiaState.IDLE
-    val activeFrames = heroState.frames
-    var frameIndex by remember(heroState) { mutableIntStateOf(0) }
-
-    LaunchedEffect(heroState) {
-        frameIndex = 0
-        if (activeFrames.size > 1) {
-            while (isActive) {
-                delay(heroState.frameDurationMs)
-                frameIndex = (frameIndex + 1) % activeFrames.size
-            }
-        }
-    }
-
-    val infiniteTransition = rememberInfiniteTransition(label = "hubHeroAnim")
-    val breathPhase by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(if (isCheeringTap) 360 else 1100, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "heroBreath"
-    )
-
     val dialogues = remember(level, worldName, winStreak) {
         listOf(
             if (winStreak > 0) "¡Racha x$winStreak activa! Empezaremos el Nivel $level con bombas extra."
@@ -796,71 +545,21 @@ private fun InteractiveHeroShowcase(
         )
     }
 
-    val canvasScaleMultiplier = if (heroState.isTallCanvas) 1.25f else 1f
-
-    Column(
-        modifier = modifier.clickable(
-            interactionSource = remember { MutableInteractionSource() },
-            indication = null,
-            onClick = onHeroTap
-        ),
-        horizontalAlignment = Alignment.CenterHorizontally
+    Surface(
+        modifier = modifier.clickable(onClick = onHeroTap),
+        color = MedievalPalette.IronDark.copy(alpha = 0.88f),
+        shape = RoundedCornerShape(20.dp),
+        border = BorderStroke(2.dp, MedievalPalette.GoldMid)
     ) {
-        // Globo de diálogo diegético en pergamino
-        Surface(
-            color = MedievalPalette.ParchmentLight,
-            shape = RoundedCornerShape(16.dp),
-            border = BorderStroke(2.5.dp, MedievalPalette.InkOutline),
-            modifier = Modifier
-                .width(210.dp)
-                .shadow(6.dp, RoundedCornerShape(16.dp))
-        ) {
-            Text(
-                text = dialogues[dialogueIndex % dialogues.size],
-                color = MedievalPalette.ParchmentTextDark,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.ExtraBold,
-                textAlign = TextAlign.Center,
-                lineHeight = 14.sp,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-            )
-        }
-
-        Spacer(modifier = Modifier.height(6.dp))
-
-        // Pedestal de Luz y Sprite Animado de Cinthia
-        Box(contentAlignment = Alignment.BottomCenter) {
-            // Aura circular en el suelo bajo los pies de Cinthia
-            Box(
-                modifier = Modifier
-                    .width(150.dp)
-                    .height(28.dp)
-                    .clip(CircleShape)
-                    .background(
-                        Brush.radialGradient(
-                            colors = listOf(
-                                MedievalPalette.GoldBright.copy(alpha = if (isCheeringTap) 0.56f else 0.42f),
-                                Color.Transparent
-                            )
-                        )
-                    )
-            )
-
-            Image(
-                painter = painterResource(id = activeFrames[frameIndex.coerceIn(0, activeFrames.lastIndex)]),
-                contentDescription = "Cinthia, Caballera Real",
-                contentScale = ContentScale.Fit,
-                modifier = Modifier
-                    .size(205.dp)
-                    .offset(y = (-3f * breathPhase).dp)
-                    .graphicsLayer {
-                        scaleX = canvasScaleMultiplier * (1f + 0.02f * (1f - breathPhase))
-                        scaleY = canvasScaleMultiplier * (1f + 0.02f * breathPhase)
-                        if (heroState.isTallCanvas) {
-                            translationY = -this.size.height * 0.125f
-                        }
-                    }
-            )
+        Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            CinthiaAnimatedPortrait(state = heroState, modifier = Modifier.size(100.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("Cinthia", color = MedievalPalette.GoldBright, fontSize = 18.sp, fontWeight = FontWeight.Black)
+                Text(dialogues[dialogueIndex % dialogues.size], color = Color.White,
+                    fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium)
+                Text("Toca para ver otro consejo", color = Color(0xFF9EE7F0), fontSize = 16.sp)
+            }
         }
     }
 }
@@ -886,61 +585,23 @@ private fun StarChestProgressStrip(
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 9.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    TreasureChestIcon(
-                        isOpen = playerData.canClaimStarChest,
-                        isRoyalGold = true,
-                        size = 24.dp
+            Row(verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TreasureChestIcon(isOpen = playerData.canClaimStarChest, isRoyalGold = true, size = 34.dp)
+                Column(Modifier.weight(1f)) {
+                    Text("Cofre de estrellas", color = MedievalPalette.GoldBright,
+                        fontSize = 17.sp, fontWeight = FontWeight.Black)
+                    Text(
+                        if (playerData.canClaimStarChest) "Toca para abrir"
+                        else bannerMessage ?: "Toca para ver las misiones",
+                        color = Color.White, fontSize = 14.sp
                     )
-                    Column {
-                        Text(
-                            text = if (playerData.canClaimStarChest) {
-                                "¡COFRE DE ESTRELLAS LISTO PARA ABRIR!"
-                            } else {
-                                "COFRE REAL DE ESTRELLAS"
-                            },
-                            color = if (playerData.canClaimStarChest) Color(0xFF69F0AE) else MedievalPalette.GoldBright,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Black
-                        )
-                        Text(
-                            text = bannerMessage
-                                ?: "Reúne estrellas en los niveles para ganar +220 Monedas y Boosters",
-                            color = Color(0xFFD7CCC8),
-                            fontSize = 10.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
                 }
-
-                Surface(
-                    color = if (playerData.canClaimStarChest) MedievalPalette.EmeraldTop else Color(0xFF140E12),
-                    shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, MedievalPalette.GoldMid)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        RoyalStarIcon(filled = true, size = 13.dp)
-                        Text(
-                            text = if (playerData.canClaimStarChest) "ABRIR" else "${playerData.totalStars}/${playerData.nextStarChestTarget}",
-                            color = Color.White,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Black
-                        )
-                    }
-                }
+                Text(
+                    if (playerData.canClaimStarChest) "Abrir"
+                    else "${playerData.totalStars}/${playerData.nextStarChestTarget}",
+                    color = MedievalPalette.GoldBright, fontSize = 16.sp, fontWeight = FontWeight.Black
+                )
             }
 
             Box(
@@ -961,201 +622,6 @@ private fun StarChestProgressStrip(
                                 listOf(Color(0xFFFFCA28), Color(0xFFFF8F00), Color(0xFF69F0AE))
                             )
                         )
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun PrimaryBattleActionDeck(
-    currentLevel: Int,
-    worldName: String,
-    isBossLevel: Boolean,
-    isHardLevel: Boolean,
-    winStreak: Int,
-    canClaimDaily: Boolean,
-    claimableQuestsCount: Int,
-    onQuickPlayClick: () -> Unit,
-    onWorldMapClick: () -> Unit,
-    onShopClick: () -> Unit,
-    onQuestsClick: () -> Unit
-) {
-    val infiniteTransition = rememberInfiniteTransition(label = "ctaPulse")
-    val ctaPulse by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.03f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(820, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "ctaScale"
-    )
-
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        // Botón Principal 3D (1-Tap Play directo al Nivel Actual)
-        ChunkyArcadeButton(
-            onClick = onQuickPlayClick,
-            style = if (isBossLevel) ArcadeButtonStyle.CRIMSON_ALERT else ArcadeButtonStyle.EMERALD_PLAY,
-            cornerRadius = 20.dp,
-            lipHeight = 6.dp,
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .scale(ctaPulse)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(Color.Black.copy(alpha = 0.24f))
-                            .border(1.5.dp, MedievalPalette.GoldBright, CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (isBossLevel) {
-                            RoyalCrownIcon(size = 24.dp)
-                        } else {
-                            Icon(
-                                imageVector = Icons.Default.PlayArrow,
-                                contentDescription = null,
-                                tint = MedievalPalette.GoldBright,
-                                modifier = Modifier.size(28.dp)
-                            )
-                        }
-                    }
-
-                    Column {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Text(
-                                text = "JUGAR NIVEL $currentLevel",
-                                color = Color.White,
-                                fontSize = 19.sp,
-                                fontWeight = FontWeight.Black,
-                                letterSpacing = 0.6.sp
-                            )
-                            if (isBossLevel || isHardLevel) {
-                                Surface(
-                                    color = Color(0xFF2B1111),
-                                    shape = RoundedCornerShape(6.dp),
-                                    border = BorderStroke(1.dp, MedievalPalette.GoldBright)
-                                ) {
-                                    Text(
-                                        text = if (isBossLevel) "JEFE" else "DIFÍCIL",
-                                        color = MedievalPalette.GoldBright,
-                                        fontSize = 9.sp,
-                                        fontWeight = FontWeight.Black,
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                    )
-                                }
-                            }
-                        }
-                        Text(
-                            text = "$worldName · Toque rápido para combatir",
-                            color = Color.White.copy(alpha = 0.90f),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-
-                // Insignia de Racha adherida al botón de Jugar
-                if (winStreak > 0) {
-                    Surface(
-                        color = Color(0xFF23130E),
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.5.dp, MedievalPalette.GoldBright)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            StreakFlameIcon(size = 16.dp)
-                            Text(
-                                text = "x$winStreak",
-                                color = MedievalPalette.GoldBright,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Black
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        // Barra de Navegación Inferior de 3 Pestañas Táctiles (Armería | Mapa del Reino | Misiones)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            ChunkyArcadeButton(
-                onClick = onShopClick,
-                style = ArcadeButtonStyle.IRON_SLATE,
-                cornerRadius = 14.dp,
-                lipHeight = 4.dp,
-                badgeCount = if (canClaimDaily) 1 else 0,
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
-                modifier = Modifier.weight(1f)
-            ) {
-                BoosterCanvasIcon(type = BoosterType.HAMMER, size = 18.dp)
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = "ARMERÍA",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Black,
-                    maxLines = 1
-                )
-            }
-
-            ChunkyArcadeButton(
-                onClick = onWorldMapClick,
-                style = ArcadeButtonStyle.ROYAL_GOLD,
-                cornerRadius = 14.dp,
-                lipHeight = 4.dp,
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
-                modifier = Modifier.weight(1.15f)
-            ) {
-                RoyalCrownIcon(size = 18.dp)
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = "MAPA MUNDOS",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Black,
-                    maxLines = 1
-                )
-            }
-
-            ChunkyArcadeButton(
-                onClick = onQuestsClick,
-                style = ArcadeButtonStyle.IRON_SLATE,
-                cornerRadius = 14.dp,
-                lipHeight = 4.dp,
-                badgeCount = claimableQuestsCount,
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
-                modifier = Modifier.weight(1f)
-            ) {
-                QuestScrollIcon(size = 18.dp)
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = "MISIONES",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Black,
-                    maxLines = 1
                 )
             }
         }
@@ -1204,7 +670,7 @@ private fun DailyStreakCalendarModal(
                         Text(
                             text = "Entra cada día para multiplicar tu tesoro",
                             color = MedievalPalette.ParchmentTextMuted,
-                            fontSize = 11.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -1256,14 +722,14 @@ private fun DailyStreakCalendarModal(
                             ) {
                                 Text(
                                     text = "DÍA $dayNum",
-                                    fontSize = 10.sp,
+                                    fontSize = 14.sp,
                                     fontWeight = FontWeight.Black,
                                     color = MedievalPalette.ParchmentTextDark
                                 )
                                 GoldCoinIcon(size = 20.dp)
                                 Text(
                                     text = if (isPastClaimed) "RECLAMADO" else "+$reward",
-                                    fontSize = 10.sp,
+                                    fontSize = 14.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = if (isPastClaimed) Color(0xFF2E7D32) else Color(0xFFB45309)
                                 )
@@ -1298,12 +764,12 @@ private fun DailyStreakCalendarModal(
                                 text = "DÍA 7 · GRAN ARCA DE LA CORONA",
                                 color = MedievalPalette.GoldBright,
                                 fontWeight = FontWeight.Black,
-                                fontSize = 12.sp
+                                fontSize = 16.sp
                             )
                             Text(
                                 text = "Recompensa máxima semanal: +$day7Reward Monedas de Oro",
                                 color = Color(0xFFF6EAD4),
-                                fontSize = 11.sp
+                                fontSize = 14.sp
                             )
                         }
                     }
@@ -1316,7 +782,7 @@ private fun DailyStreakCalendarModal(
                     text = bannerMessage,
                     color = Color(0xFF1B5E20),
                     fontWeight = FontWeight.ExtraBold,
-                    fontSize = 12.sp,
+                    fontSize = 16.sp,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -1339,7 +805,7 @@ private fun DailyStreakCalendarModal(
                         "COFRE DÍA $activeDay RECLAMADO · VUELVE MAÑANA"
                     },
                     fontWeight = FontWeight.Black,
-                    fontSize = 12.sp
+                    fontSize = 16.sp
                 )
             }
 
@@ -1391,7 +857,7 @@ private fun DailyQuestsScrollModal(
                         Text(
                             text = "${quests.count { it.isClaimed }}/${quests.size} completados hoy",
                             color = MedievalPalette.ParchmentTextMuted,
-                            fontSize = 11.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -1419,7 +885,7 @@ private fun DailyQuestsScrollModal(
                         text = bannerMessage,
                         color = Color.White,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 11.sp,
+                        fontSize = 14.sp,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                     )
@@ -1448,12 +914,12 @@ private fun DailyQuestsScrollModal(
                                     text = quest.title,
                                     color = MedievalPalette.ParchmentTextDark,
                                     fontWeight = FontWeight.Black,
-                                    fontSize = 13.sp
+                                    fontSize = 16.sp
                                 )
                                 Text(
                                     text = "${quest.description} (${minOf(quest.currentProgress, quest.targetProgress)}/${quest.targetProgress})",
                                     color = MedievalPalette.ParchmentTextMuted,
-                                    fontSize = 11.sp,
+                                    fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
@@ -1502,7 +968,7 @@ private fun DailyQuestsScrollModal(
                                         quest.isCompleted -> "COBRAR"
                                         else -> "+${quest.rewardCoins}"
                                     },
-                                    fontSize = 11.sp,
+                                    fontSize = 14.sp,
                                     fontWeight = FontWeight.Black
                                 )
                             }
@@ -1536,12 +1002,12 @@ private fun DailyQuestsScrollModal(
                                 text = "COFRE DE ESTRELLAS (${playerData.totalStars}/${playerData.nextStarChestTarget})",
                                 color = MedievalPalette.GoldBright,
                                 fontWeight = FontWeight.Black,
-                                fontSize = 12.sp
+                                fontSize = 16.sp
                             )
                             Text(
                                 text = "Contiene +220 Monedas y +1 Booster",
                                 color = Color(0xFFD7CCC8),
-                                fontSize = 10.sp
+                                fontSize = 14.sp
                             )
                         }
                     }
@@ -1556,7 +1022,7 @@ private fun DailyQuestsScrollModal(
                     ) {
                         Text(
                             text = "ABRIR",
-                            fontSize = 11.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Black
                         )
                     }
@@ -1610,7 +1076,7 @@ private fun StreakBlessingModal(
                         Text(
                             text = "Racha actual: x$winStreak · Récord: x$bestWinStreak",
                             color = MedievalPalette.ParchmentTextMuted,
-                            fontSize = 11.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -1629,8 +1095,8 @@ private fun StreakBlessingModal(
             Text(
                 text = "Gana niveles consecutivos sin rendirte para empezar cada partida con reliquias explosivas colocadas gratis en el tablero:",
                 color = MedievalPalette.ParchmentTextDark,
-                fontSize = 12.sp,
-                lineHeight = 16.sp
+                fontSize = 16.sp,
+                lineHeight = 22.sp
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -1665,12 +1131,12 @@ private fun StreakBlessingModal(
                                     text = title,
                                     color = MedievalPalette.ParchmentTextDark,
                                     fontWeight = FontWeight.Black,
-                                    fontSize = 13.sp
+                                    fontSize = 16.sp
                                 )
                                 Text(
                                     text = desc,
                                     color = MedievalPalette.ParchmentTextMuted,
-                                    fontSize = 11.sp
+                                    fontSize = 14.sp
                                 )
                             }
                             Surface(
@@ -1680,7 +1146,7 @@ private fun StreakBlessingModal(
                                 Text(
                                     text = if (unlocked) "ACTIVA" else "x$tierNum",
                                     color = Color.White,
-                                    fontSize = 10.sp,
+                                    fontSize = 14.sp,
                                     fontWeight = FontWeight.Black,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                 )

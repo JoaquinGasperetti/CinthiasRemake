@@ -27,10 +27,13 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
@@ -77,10 +80,10 @@ import kotlin.math.sin
  */
 object MedievalPalette {
     val InkOutline = Color(0xFF140D0B)
-    val DungeonAbyss = Color(0xFF161115)
-    val IronDark = Color(0xFF231B20)
-    val IronSlate = Color(0xFF352A31)
-    val IronHighlight = Color(0xFF4F414A)
+    val DungeonAbyss = Color(0xFF19182D)
+    val IronDark = Color(0xFF25213B)
+    val IronSlate = Color(0xFF39345A)
+    val IronHighlight = Color(0xFF514B78)
 
     val BrassFrame = Color(0xFF8C734B)
     val BrassDark = Color(0xFF59462B)
@@ -88,9 +91,9 @@ object MedievalPalette {
     val GoldMid = Color(0xFFF59E0B)
     val GoldDeep = Color(0xFFB45309)
 
-    val ParchmentLight = Color(0xFFF6EAD4)
-    val ParchmentMid = Color(0xFFE6D2B2)
-    val ParchmentDark = Color(0xFFCBB089)
+    val ParchmentLight = Color(0xFFFFF3DA)
+    val ParchmentMid = Color(0xFFF7DFB8)
+    val ParchmentDark = Color(0xFFEBC999)
     val ParchmentTextDark = Color(0xFF2B1B14)
     val ParchmentTextMuted = Color(0xFF5C4033)
 
@@ -115,8 +118,8 @@ enum class ArcadeButtonStyle(
     val borderColor: Color = MedievalPalette.InkOutline
 ) {
     EMERALD_PLAY(
-        topColor = Color(0xFF43D165),
-        bottomColor = Color(0xFF1E8E3E),
+        topColor = Color(0xFF16834D),
+        bottomColor = Color(0xFF096239),
         lipColor = Color(0xFF0D4A1D),
         contentColor = Color.White
     ),
@@ -139,8 +142,8 @@ enum class ArcadeButtonStyle(
         contentColor = Color(0xFFF6EAD4)
     ),
     COBALT_MAGIC(
-        topColor = Color(0xFF4FC3F7),
-        bottomColor = Color(0xFF0277BD),
+        topColor = Color(0xFF087EAB),
+        bottomColor = Color(0xFF075C92),
         lipColor = Color(0xFF003B63),
         contentColor = Color.White
     )
@@ -197,6 +200,7 @@ fun ChunkyArcadeButton(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .heightIn(min = 42.dp)
                     .padding(contentPadding),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
@@ -232,6 +236,7 @@ fun ChunkyArcadeButton(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .heightIn(min = 42.dp)
                         .padding(contentPadding),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
@@ -313,6 +318,7 @@ fun RoyalParchmentCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(contentPadding),
             content = content
         )
@@ -394,7 +400,7 @@ fun NotificationBadgeDot(
         Text(
             text = text,
             color = Color.White,
-            fontSize = 11.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Black,
             textAlign = TextAlign.Center
         )
@@ -476,7 +482,7 @@ fun SideDockActionButton(
                     Text(
                         text = label.uppercase(),
                         color = Color(0xFFF6EAD4),
-                        fontSize = 8.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.ExtraBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -484,7 +490,7 @@ fun SideDockActionButton(
                     Text(
                         text = progressText,
                         color = accentColor,
-                        fontSize = 10.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Black,
                         maxLines = 1
                     )

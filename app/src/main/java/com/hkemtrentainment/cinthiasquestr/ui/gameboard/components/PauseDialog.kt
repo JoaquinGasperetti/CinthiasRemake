@@ -146,7 +146,7 @@ fun PauseDialog(
                     Text(
                         text = "CÓMO JUGAR · TUTORIAL",
                         fontWeight = FontWeight.Black,
-                        fontSize = 13.sp
+                        fontSize = 16.sp
                     )
                 }
 
@@ -167,7 +167,7 @@ fun PauseDialog(
                     Text(
                         text = "REINICIAR NIVEL",
                         fontWeight = FontWeight.Black,
-                        fontSize = 13.sp
+                        fontSize = 16.sp
                     )
                 }
 
@@ -179,7 +179,7 @@ fun PauseDialog(
                     Text(
                         text = "RETIRARSE AL MAPA DEL REINO",
                         fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp
+                        fontSize = 16.sp
                     )
                 }
             }
@@ -219,7 +219,7 @@ private fun SettingSwitchRow(
             }
             Text(
                 text = label,
-                fontSize = 12.sp,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFFF6EAD4)
             )

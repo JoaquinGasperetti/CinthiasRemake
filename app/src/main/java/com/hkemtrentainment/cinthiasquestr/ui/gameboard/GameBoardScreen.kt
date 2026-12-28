@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -80,6 +81,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -347,8 +349,6 @@ fun GameBoardScreen(
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val totalWidth = maxWidth
         val totalHeight = maxHeight
-        val currentDensity = LocalDensity.current
-        val totalHeightPx = with(currentDensity) { totalHeight.toPx() }
 
         Image(
             painter = painterResource(id = R.drawable.bg_game),
@@ -356,31 +356,6 @@ fun GameBoardScreen(
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()
         )
-
-        // Sprite de Cinthia ampliado de forma prominente sobre la cornisa real (26.5% de la altura
-        // + zoom interno de 1.18x para compensar los márgenes transparentes del PNG)
-        val cinthiaSizeDp = totalHeight * 0.265f
-        val maxCinthiaWidth = totalWidth * 0.76f
-        val finalCinthiaSize = minOf(cinthiaSizeDp, maxCinthiaWidth)
-
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .offset {
-                    IntOffset(
-                        x = 0,
-                        y = (totalHeightPx * 0.348f - with(currentDensity) { finalCinthiaSize.toPx() }).roundToInt()
-                    )
-                },
-            contentAlignment = Alignment.TopCenter
-        ) {
-            CinthiaCharacter(
-                state = gameState.cinthiaState,
-                speechText = gameState.cinthiaSpeech,
-                comboCount = gameState.lastMatchCombo,
-                size = finalCinthiaSize
-            )
-        }
 
         Scaffold(
             containerColor = Color.Transparent,
@@ -419,12 +394,14 @@ fun GameBoardScreen(
             val bottomBarTopHeight = totalHeight - innerPadding.calculateBottomPadding()
 
             Box(modifier = Modifier.fillMaxSize()) {
+                var characterRowHeightPx by remember { mutableIntStateOf(0) }
+                val characterRowHeight = with(LocalDensity.current) { characterRowHeightPx.toDp() }
                 val boardPadding = 4.dp
                 val maxBoardWidth = totalWidth - boardPadding * 2
                 val maxBoardHeight = totalHeight * 0.68f
-                val minBoardTop = totalHeight * 0.340f
+                val minBoardTop = innerPadding.calculateTopPadding() + characterRowHeight + 8.dp
                 val safeBottomLimit = bottomBarTopHeight - 4.dp
-                val availableBoardHeight = (safeBottomLimit - minBoardTop).coerceAtLeast(240.dp)
+                val availableBoardHeight = (safeBottomLimit - minBoardTop).coerceAtLeast(1.dp)
                 val boardSize = minOf(maxBoardWidth, maxBoardHeight, availableBoardHeight)
 
                 // Centrar verticalmente el tablero en la franja disponible bajo la cornisa de Cinthia
@@ -436,142 +413,64 @@ fun GameBoardScreen(
                 val isSelectingBoosterTarget = gameState.boardState == BoardState.WAITING_FOR_BOOSTER_TARGET
                 val activeShape = gameState.boardShape
 
-                // Insignia lateral izquierda: Forma del tablero (ubicada al costado de Cinthia sin taparla)
-                Surface(
-                    color = MedievalPalette.IronDark.copy(alpha = 0.90f),
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.2.dp, worldConfig.primaryColor.copy(alpha = 0.9f)),
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(start = 8.dp, top = innerPadding.calculateTopPadding() + 6.dp)
-                        .zIndex(2.5f)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        BoardShapeMiniBadge(
-                            shape = activeShape,
-                            accentColor = worldConfig.secondaryColor,
-                            size = 13.dp
-                        )
-                        Text(
-                            text = activeShape.displayName.uppercase(),
-                            color = MedievalPalette.GoldBright,
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.Black
-                        )
+                val coachMessage = if (gameState.level == 1 && !gameState.isGameOver) {
+                    when (gameState.tutorialCoachStep) {
+                        1 -> "Desliza o toca las gemas iluminadas para combinar 3 iguales."
+                        2 -> "Combina el Rayo o 4 gemas para limpiar una fila."
+                        3 -> "Los movimientos sobrantes dan puntos extra."
+                        else -> null
                     }
-                }
-
-                // Botón lateral derecho: Guía / Tutorial rápido ("? TUTORIAL")
-                Surface(
-                    color = MedievalPalette.IronDark.copy(alpha = 0.92f),
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.5.dp, MedievalPalette.GoldBright),
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(end = 8.dp, top = innerPadding.calculateTopPadding() + 6.dp)
-                        .zIndex(2.5f)
-                        .clickable {
-                            soundManager.play(GameSound.TILE_SELECT)
-                            viewModel.openTutorial()
-                        }
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(15.dp)
-                                .clip(CircleShape)
-                                .background(MedievalPalette.CobaltTop),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "?",
-                                color = Color.White,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Black
-                            )
-                        }
-                        Text(
-                            text = "GUÍA",
-                            color = Color(0xFFF6EAD4),
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.Black
-                        )
-                    }
-                }
-
-                // Coach interactivo en vivo durante el Nivel 1 para guiar al jugador nuevo en sus primeros movimientos
-                AnimatedVisibility(
-                    visible = gameState.level == 1 && gameState.tutorialCoachStep in 1..3 && !gameState.isGameOver,
-                    enter = fadeIn() + scaleIn(),
-                    exit = fadeOut() + scaleOut(),
+                } else null
+                Row(
                     modifier = Modifier
                         .align(Alignment.TopCenter)
-                        .offset {
-                            IntOffset(
-                                x = 0,
-                                y = (preferredBoardTop - 30.dp).coerceAtLeast(innerPadding.calculateTopPadding() + 30.dp).roundToPx()
-                            )
-                        }
-                        .zIndex(3.5f)
+                        .padding(top = innerPadding.calculateTopPadding())
+                        .fillMaxWidth()
+                        .onSizeChanged { characterRowHeightPx = it.height }
+                        .background(MedievalPalette.IronDark.copy(alpha = 0.92f), RoundedCornerShape(14.dp))
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    val coachMessage = when (gameState.tutorialCoachStep) {
-                        1 -> "👆 Paso 1: Desliza o toca las 2 gemas iluminadas para combinar 3 iguales"
-                        2 -> "⚡ Paso 2: ¡Bien! Combina el Rayo o 4 gemas para arrasar filas enteras"
-                        else -> "🌟 Paso 3: ¡Casi ganas! Los movimientos sobrantes te darán Puntos Bonus"
-                    }
-                    Surface(
-                        color = MedievalPalette.IronDark.copy(alpha = 0.94f),
-                        shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.5.dp, Color(0xFF80D8FF)),
-                        shadowElevation = 6.dp
+                    val roomForCharacter = (
+                        safeBottomLimit - innerPadding.calculateTopPadding() -
+                            minOf(maxBoardWidth, maxBoardHeight) * 0.78f - 16.dp
+                        ).coerceAtLeast(72.dp)
+                    // Reserve the full raised-sword frame for every state so the body never changes scale.
+                    val characterHeight = minOf(
+                        320.dp, totalWidth * 0.50f / 0.825f, totalHeight * 0.36f, roomForCharacter
+                    )
+                    Box(
+                        Modifier.width(characterHeight * 0.825f).height(characterHeight).background(
+                            Brush.radialGradient(listOf(Color(0xFF50768A), Color.Transparent)),
+                            RoundedCornerShape(16.dp)
+                        )
                     ) {
-                        Text(
-                            text = coachMessage,
-                            color = Color.White,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                        CinthiaAnimatedPortrait(
+                            state = gameState.cinthiaState,
+                            modifier = Modifier.fillMaxSize().padding(2.dp),
+                            gameplayFraming = true
                         )
                     }
-                }
-
-                // Banner celebratorio de Racha de Victorias al empezar el nivel
-                AnimatedVisibility(
-                    visible = gameState.streakBannerText != null,
-                    enter = fadeIn() + scaleIn(),
-                    exit = fadeOut() + scaleOut(),
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = innerPadding.calculateTopPadding() + 32.dp)
-                        .zIndex(5f)
-                ) {
-                    Surface(
-                        color = MedievalPalette.IronDark,
-                        shape = RoundedCornerShape(20.dp),
-                        border = BorderStroke(2.dp, MedievalPalette.GoldBright),
-                        shadowElevation = 8.dp
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(activeShape.displayName, color = MedievalPalette.GoldBright,
+                            fontSize = 16.sp, fontWeight = FontWeight.Black)
+                        val message = coachMessage ?: gameState.streakBannerText ?: gameState.cinthiaSpeech
+                        if (message != null) {
+                            Text(message, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                        Surface(
+                            color = MedievalPalette.IronDark,
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.5.dp, MedievalPalette.GoldBright),
+                            modifier = Modifier.heightIn(min = 48.dp).clickable {
+                                soundManager.play(GameSound.TILE_SELECT)
+                                viewModel.openTutorial()
+                            }
                         ) {
-                            StreakFlameIcon(size = 16.dp)
-                            Text(
-                                text = gameState.streakBannerText ?: "",
-                                color = MedievalPalette.GoldBright,
-                                fontWeight = FontWeight.Black,
-                                fontSize = 12.sp
-                            )
+                            Box(Modifier.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+                                Text("Guía", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
                 }
@@ -607,7 +506,7 @@ fun GameBoardScreen(
                                     Text(
                                         text = "Cancelar Acción",
                                         color = Color(0xFFF6EAD4),
-                                        fontSize = 12.sp,
+                                        fontSize = 16.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
@@ -902,7 +801,7 @@ fun GameBoardScreen(
                                     val isInvalidShake = gameState.invalidSwapCells.contains(coord)
                                     val isHitFlash = gameState.hitFlashCells.contains(coord)
 
-                                    key(piece.id) {
+                                    key(piece.id, boardSize) {
                                         val targetOffset = IntOffset(left, top)
                                         val animatedOffset by animateIntOffsetAsState(
                                             targetValue = targetOffset,
@@ -1304,7 +1203,7 @@ private fun FloatingPopupsOverlay(
                             Text(
                                 text = popup.calloutText,
                                 color = MedievalPalette.GoldBright,
-                                fontSize = 11.sp,
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.Black
                             )
                         }
@@ -1317,123 +1216,6 @@ private fun FloatingPopupsOverlay(
                         textAlign = TextAlign.Center
                     )
                 }
-            }
-        }
-    }
-}
-
-@Composable
-fun CinthiaCharacter(
-    state: CinthiaState,
-    speechText: String? = null,
-    comboCount: Int = 0,
-    size: Dp
-) {
-    val activeFrames = state.frames
-    var frameIndex by remember(state) { mutableIntStateOf(0) }
-
-    LaunchedEffect(state) {
-        frameIndex = 0
-        if (activeFrames.size > 1) {
-            while (isActive) {
-                delay(state.frameDurationMs)
-                frameIndex = (frameIndex + 1) % activeFrames.size
-            }
-        }
-    }
-
-    val currentFrame = activeFrames[frameIndex.coerceIn(0, activeFrames.lastIndex)]
-
-    val infiniteTransition = rememberInfiniteTransition(label = "cinthia_anim")
-    val breathPhase by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(
-                durationMillis = when (state) {
-                    CinthiaState.CHEERING -> 380
-                    CinthiaState.WORRIED -> 420
-                    CinthiaState.SAD -> 1100
-                    CinthiaState.IDLE -> 950
-                },
-                easing = FastOutSlowInEasing
-            ),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "breathPhase"
-    )
-
-    // Zoom de 1.18x sobre el sprite para eliminar el aire transparente del PNG y lucir a Cinthia grande y nítida.
-    // En CHEERING el lienzo es 512x640 (1.25x de alto por los 128px superiores de la espada en alto),
-    // por lo que aplicamos factor 1.25x y desplazamiento -0.125f en Y para mantener sus pies anclados al pedestal.
-    val baseZoom = 1.18f
-    val canvasScaleMultiplier = if (state.isTallCanvas) 1.25f else 1f
-    val characterScaleX = baseZoom * canvasScaleMultiplier * (1f + 0.015f * (1f - breathPhase))
-    val characterScaleY = baseZoom * canvasScaleMultiplier * (1f + 0.015f * breathPhase)
-
-    val pedestalGlowColor = when (state) {
-        CinthiaState.CHEERING -> Color(0xFFFFD54F).copy(alpha = 0.44f)
-        CinthiaState.WORRIED -> Color(0xFFFF7043).copy(alpha = 0.36f)
-        CinthiaState.SAD -> Color(0xFF90A4AE).copy(alpha = 0.24f)
-        CinthiaState.IDLE -> Color(0xFFFFD54F).copy(alpha = 0.28f)
-    }
-
-    Box(contentAlignment = Alignment.TopCenter) {
-        // Resplandor cálido de pedestal en la cornisa bajo los pies de Cinthia
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .width(size * 0.72f)
-                .height(20.dp)
-                .offset(y = 4.dp)
-                .clip(CircleShape)
-                .background(
-                    Brush.radialGradient(
-                        colors = listOf(
-                            pedestalGlowColor,
-                            Color.Transparent
-                        )
-                    )
-                )
-        )
-
-        Image(
-            painter = painterResource(id = currentFrame),
-            contentDescription = "Cinthia (${state.name})",
-            contentScale = ContentScale.Fit,
-            modifier = Modifier
-                .size(size)
-                .graphicsLayer {
-                    scaleX = characterScaleX
-                    scaleY = characterScaleY
-                    if (state.isTallCanvas) {
-                        translationY = -this.size.height * 0.125f * baseZoom
-                    }
-                }
-        )
-
-        val displayBubble = speechText ?: if (comboCount >= 2) "¡COMBO x$comboCount!" else null
-        AnimatedVisibility(
-            visible = displayBubble != null,
-            enter = fadeIn() + scaleIn(),
-            exit = fadeOut() + scaleOut(),
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .offset(x = 20.dp, y = 2.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .shadow(6.dp, RoundedCornerShape(14.dp))
-                    .background(MedievalPalette.ParchmentLight, RoundedCornerShape(14.dp))
-                    .border(2.dp, MedievalPalette.InkOutline, RoundedCornerShape(14.dp))
-                    .padding(horizontal = 10.dp, vertical = 5.dp)
-            ) {
-                Text(
-                    text = displayBubble ?: "",
-                    color = MedievalPalette.ParchmentTextDark,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Black
-                )
             }
         }
     }
@@ -1521,7 +1303,7 @@ fun BoosterItem(
             ) {
                 BoosterCanvasIcon(
                     type = type,
-                    size = 26.dp
+                    size = 34.dp
                 )
             }
 
@@ -1529,7 +1311,7 @@ fun BoosterItem(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .offset(x = 5.dp, y = (-4).dp)
-                    .size(20.dp)
+                    .size(24.dp)
                     .clip(CircleShape)
                     .background(if (count > 0) Color(0xFFD32F2F) else Color(0xFF546E7A))
                     .border(1.5.dp, Color.White, CircleShape),
@@ -1538,7 +1320,7 @@ fun BoosterItem(
                 Text(
                     text = "$count",
                     color = Color.White,
-                    fontSize = 10.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Black
                 )
             }
@@ -1553,9 +1335,9 @@ fun BoosterItem(
             Text(
                 text = type.displayName.uppercase(),
                 color = if (isActive) MedievalPalette.GoldBright else Color(0xFFF6EAD4),
-                fontSize = 9.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.Black,
-                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
             )
         }
     }
@@ -1573,7 +1355,7 @@ fun AdMobPlaceholder() {
         Text(
             text = "PUBLICIDAD · ANUNCIO BANNER",
             color = Color(0xFF7A685D),
-            fontSize = 9.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 1.2.sp
         )

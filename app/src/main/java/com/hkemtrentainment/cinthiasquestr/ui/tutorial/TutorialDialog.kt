@@ -172,7 +172,7 @@ fun TutorialDialog(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .background(Color.Black.copy(alpha = 0.35f), CircleShape)
-                        .size(28.dp)
+                        .size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
@@ -194,7 +194,7 @@ fun TutorialDialog(
                         Text(
                             text = step.badge,
                             color = MedievalPalette.GoldBright,
-                            fontSize = 10.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Black,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
                         )
@@ -240,7 +240,6 @@ fun TutorialDialog(
                         CinthiaAnimatedPortrait(
                             state = step.cinthiaState,
                             contentDescription = "Cinthia Instructora",
-                            contentScale = ContentScale.Fit,
                             modifier = Modifier
                                 .fillMaxSize()
                                 .padding(2.dp)
@@ -251,15 +250,15 @@ fun TutorialDialog(
                         Text(
                             text = "CONSEJO DE CINTHIA",
                             color = MedievalPalette.GoldDeep,
-                            fontSize = 10.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Black
                         )
                         Text(
                             text = step.cinthiaQuote,
                             color = MedievalPalette.ParchmentTextDark,
-                            fontSize = 12.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
-                            lineHeight = 16.sp
+                            lineHeight = 22.sp
                         )
                     }
                 }
@@ -291,10 +290,10 @@ fun TutorialDialog(
                 Text(
                     text = step.summary,
                     color = MedievalPalette.ParchmentTextDark,
-                    fontSize = 12.sp,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center,
-                    lineHeight = 16.sp,
+                    lineHeight = 22.sp,
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
 
@@ -340,8 +339,8 @@ fun TutorialDialog(
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = "ANTERIOR",
-                                fontSize = 12.sp,
+                                text = "ATRÁS",
+                                fontSize = 16.sp,
                                 fontWeight = FontWeight.Black
                             )
                         }
@@ -362,8 +361,8 @@ fun TutorialDialog(
                         modifier = Modifier.weight(if (currentStepIndex > 0) 0.58f else 1f)
                     ) {
                         Text(
-                            text = if (isLastStep) "¡ENTENDIDO, A JUGAR!" else "SIGUIENTE PASO",
-                            fontSize = 13.sp,
+                            text = if (isLastStep) "FINALIZAR" else "SIGUIENTE",
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Black
                         )
                         Spacer(modifier = Modifier.width(6.dp))
@@ -379,12 +378,12 @@ fun TutorialDialog(
                     TextButton(
                         onClick = onCompleteOrDismiss,
                         contentPadding = PaddingValues(0.dp),
-                        modifier = Modifier.height(24.dp)
+                        modifier = Modifier.height(48.dp)
                     ) {
                         Text(
-                            text = "Saltar tutorial e ir al tablero",
+                            text = "Cerrar guía",
                             color = MedievalPalette.ParchmentTextMuted,
-                            fontSize = 11.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -404,7 +403,7 @@ private fun Step1MatchBasicsVisual() {
         Text(
             text = "INTERCAMBIA Y ALINEA 3 GEMAS IGUALES",
             color = MedievalPalette.GoldBright,
-            fontSize = 11.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Black
         )
 
@@ -499,7 +498,7 @@ private fun Step4BoardShapesVisual() {
         Text(
             text = "16 SILUETAS DISTINTAS CON GRAVEDAD ADAPTATIVA",
             color = MedievalPalette.GoldBright,
-            fontSize = 10.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Black,
             textAlign = TextAlign.Center
         )
@@ -516,7 +515,7 @@ private fun Step4BoardShapesVisual() {
         Text(
             text = "Las gemas atraviesan los huecos al caer y los niveles avanzados incluyen reliquias precolocadas en el tablero.",
             color = Color(0xFFE0D0B8),
-            fontSize = 10.sp,
+            fontSize = 14.sp,
             textAlign = TextAlign.Center
         )
     }
@@ -561,7 +560,7 @@ private fun Step6StreakAndStarsVisual() {
             Text(
                 text = "BENDICIÓN DE RACHA DE VICTORIAS",
                 color = MedievalPalette.GoldBright,
-                fontSize = 12.sp,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.Black
             )
         }
@@ -584,7 +583,7 @@ private fun Step6StreakAndStarsVisual() {
             Text(
                 text = "Cada movimiento sobrante suma +60 pts de Bonus Final",
                 color = Color.White,
-                fontSize = 11.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.Bold
             )
         }
@@ -632,7 +631,7 @@ private fun TutorialMiniTipChip(label: String) {
         Text(
             text = label,
             color = Color(0xFFF6EAD4),
-            fontSize = 10.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
         )
@@ -674,7 +673,7 @@ private fun PowerUpRuleRow(
                 Text(
                     text = title,
                     color = Color.White,
-                    fontSize = 12.sp,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Black
                 )
                 Surface(
@@ -684,7 +683,7 @@ private fun PowerUpRuleRow(
                     Text(
                         text = badge,
                         color = Color.White,
-                        fontSize = 9.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Black,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
                     )
@@ -693,7 +692,7 @@ private fun PowerUpRuleRow(
             Text(
                 text = desc,
                 color = Color(0xFFD7CCC8),
-                fontSize = 10.sp
+                fontSize = 14.sp
             )
         }
     }
@@ -723,7 +722,7 @@ private fun SynergyComboRow(
             Text(
                 text = "+",
                 color = MedievalPalette.GoldBright,
-                fontSize = 13.sp,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.Black
             )
             Image(
@@ -736,13 +735,13 @@ private fun SynergyComboRow(
             Text(
                 text = title,
                 color = MedievalPalette.GoldBright,
-                fontSize = 11.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.Black
             )
             Text(
                 text = desc,
                 color = Color(0xFFD7CCC8),
-                fontSize = 10.sp
+                fontSize = 14.sp
             )
         }
     }
@@ -766,7 +765,7 @@ private fun ShapeShowcaseItem(
         Text(
             text = label,
             color = Color.White,
-            fontSize = 10.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Bold
         )
     }
@@ -797,13 +796,13 @@ private fun BoosterRuleRow(
             Text(
                 text = title,
                 color = MedievalPalette.GoldBright,
-                fontSize = 12.sp,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.Black
             )
             Text(
                 text = desc,
                 color = Color(0xFFD7CCC8),
-                fontSize = 10.sp
+                fontSize = 14.sp
             )
         }
     }
