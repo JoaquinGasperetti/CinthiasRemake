@@ -75,6 +75,12 @@ object CloudSaveManager {
                 val cloudHammer = snapshot.getLong("hammer")?.toInt() ?: 1
                 val cloudDynamite = snapshot.getLong("dynamite")?.toInt() ?: 1
                 val cloudShuffle = snapshot.getLong("shuffle")?.toInt() ?: 1
+                val cloudArrow = snapshot.getLong("arrow")?.toInt() ?: 1
+                val cloudCannon = snapshot.getLong("cannon")?.toInt() ?: 1
+                val cloudStarChestClaimedTier = snapshot.getLong("starChestClaimedTier")?.toInt() ?: 0
+                val cloudPreLevelRocket = snapshot.getLong("preLevelRocket")?.toInt() ?: 1
+                val cloudPreLevelTnt = snapshot.getLong("preLevelTnt")?.toInt() ?: 1
+                val cloudPreLevelColorBomb = snapshot.getLong("preLevelColorBomb")?.toInt() ?: 1
                 val cloudWinStreak = snapshot.getLong("winStreak")?.toInt() ?: 0
                 val cloudBestWinStreak = snapshot.getLong("bestWinStreak")?.toInt() ?: 0
                 val cloudDailyLoginStreak = snapshot.getLong("dailyLoginStreak")?.toInt() ?: 1
@@ -96,6 +102,12 @@ object CloudSaveManager {
                     cloudDynamite = cloudDynamite,
                     cloudShuffle = cloudShuffle,
                     cloudStars = cloudStars,
+                    cloudArrow = cloudArrow,
+                    cloudCannon = cloudCannon,
+                    cloudStarChestClaimedTier = cloudStarChestClaimedTier,
+                    cloudPreLevelRocket = cloudPreLevelRocket,
+                    cloudPreLevelTnt = cloudPreLevelTnt,
+                    cloudPreLevelColorBomb = cloudPreLevelColorBomb,
                     cloudWinStreak = cloudWinStreak,
                     cloudBestWinStreak = cloudBestWinStreak,
                     cloudDailyLoginStreak = cloudDailyLoginStreak,
@@ -118,6 +130,12 @@ object CloudSaveManager {
                 "hammer" to playerData.hammer,
                 "dynamite" to playerData.dynamite,
                 "shuffle" to playerData.shuffle,
+                "arrow" to playerData.arrow,
+                "cannon" to playerData.cannon,
+                "starChestClaimedTier" to playerData.starChestClaimedTier,
+                "preLevelRocket" to playerData.preLevelRocket,
+                "preLevelTnt" to playerData.preLevelTnt,
+                "preLevelColorBomb" to playerData.preLevelColorBomb,
                 "winStreak" to playerData.winStreak,
                 "bestWinStreak" to playerData.bestWinStreak,
                 "dailyLoginStreak" to playerData.dailyLoginStreak,

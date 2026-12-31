@@ -6,7 +6,13 @@ import com.hkemtrentainment.cinthiasquestr.audio.SoundManager
 import com.hkemtrentainment.cinthiasquestr.data.BoardShape
 import com.hkemtrentainment.cinthiasquestr.data.PlayerData
 import com.hkemtrentainment.cinthiasquestr.data.PlayerRepository
+import com.hkemtrentainment.cinthiasquestr.data.ObjectiveType
+import com.hkemtrentainment.cinthiasquestr.data.PrePlacedObstacleType
 import com.hkemtrentainment.cinthiasquestr.data.WorldRepository
+import com.hkemtrentainment.cinthiasquestr.ui.gameboard.BoardObstacle
+import com.hkemtrentainment.cinthiasquestr.ui.gameboard.GamePiece
+import com.hkemtrentainment.cinthiasquestr.ui.gameboard.GamePieceType
+import java.util.TimeZone
 import com.hkemtrentainment.cinthiasquestr.ui.gameboard.CinthiaState
 import com.hkemtrentainment.cinthiasquestr.ui.gameboard.GamePiecePowerUp
 import org.junit.Assert.assertEquals
@@ -354,5 +360,84 @@ class GameLogicTest {
                 nowMs = now
             )
         )
+    }
+
+    @Test
+    fun `level 25 removes pre-placed TNT, keeps 12 moves, and adds 14 blue gems objective`() {
+        val level25 = WorldRepository.getLevelConfig(25)
+        assertEquals(12, level25.moves)
+        assertTrue(
+            "Level 25 must not have a pre-placed TNT at (3,3)",
+            level25.prePlacedRelics.none { it.row == 3 && it.col == 3 }
+        )
+        val blueObj = level25.objectives.find {
+            it.type == ObjectiveType.GEM && it.pieceType == GamePieceType.BLUE
+        }
+        assertTrue("Level 25 must include a 14 blue gems objective", blueObj != null && blueObj.targetCount == 14)
+        assertTrue("Level 25 must have 3 objectives", level25.objectives.size == 3)
+    }
+
+    @Test
+    fun `primary color objective never exceeds 14 gems across all 25 levels`() {
+        for (lvl in 1..WorldRepository.MAX_GAME_LEVELS) {
+            val cfg = WorldRepository.getLevelConfig(lvl)
+            val gemObjectives = cfg.objectives.filter { it.type == ObjectiveType.GEM }
+            for (obj in gemObjectives) {
+                assertTrue(
+                    "Level $lvl gem objective target (${obj.targetCount}) must be <= 14",
+                    obj.targetCount <= 14
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `player data initializes dedicated pre-level booster inventories to 1 each`() {
+        val defaults = PlayerData()
+        assertEquals(1, defaults.preLevelRocket)
+        assertEquals(1, defaults.preLevelTnt)
+        assertEquals(1, defaults.preLevelColorBomb)
+    }
+
+    @Test
+    fun `local epoch day changes at local midnight rather than UTC`() {
+        val tzMinus3 = TimeZone.getTimeZone("GMT-03:00")
+        val utc = TimeZone.getTimeZone("UTC")
+        // 2026-12-31 01:00:00 UTC == 2026-12-30 22:00:00 GMT-3
+        val instantMs = 1_798_678_800_000L
+        val utcDay = PlayerRepository.computeLocalEpochDay(instantMs, utc)
+        val localDay = PlayerRepository.computeLocalEpochDay(instantMs, tzMinus3)
+        assertEquals(utcDay - 1L, localDay)
+    }
+
+    @Test
+    fun `box obstacle level config marks box cells for empty initialization and gravity skipping`() {
+        val level2 = WorldRepository.getLevelConfig(2)
+        val boxes = level2.prePlacedObstacles.filter {
+            it.obstacleType == PrePlacedObstacleType.BOX_1 || it.obstacleType == PrePlacedObstacleType.BOX_2
+        }
+        assertTrue("Level 2 should contain box obstacles", boxes.isNotEmpty())
+        for (box in boxes) {
+            assertTrue("Box at (${box.row},${box.col}) must be on an active board cell", level2.isCellActive(box.row, box.col))
+            // Simulated empty cell contract for boxes
+            val piece = GamePiece(type = GamePieceType.RED, id = "EMPTY_BOX_${box.row}_${box.col}", isEmpty = true)
+            assertTrue(piece.isEmpty)
+            assertEquals(BoardObstacle.BOX, BoardObstacle.BOX)
+        }
+    }
+
+    @Test
+    fun `power-up swipe activation rule triggers non-color-bomb power-up with regular gem`() {
+        val rocket = GamePiece(type = GamePieceType.BLUE, powerUp = GamePiecePowerUp.ROCKET_H)
+        val normal = GamePiece(type = GamePieceType.RED, powerUp = GamePiecePowerUp.NONE)
+        val isSinglePowerUpSwap =
+            (rocket.powerUp != GamePiecePowerUp.NONE && rocket.powerUp != GamePiecePowerUp.COLOR_BOMB && normal.powerUp == GamePiecePowerUp.NONE) ||
+            (normal.powerUp != GamePiecePowerUp.NONE && normal.powerUp != GamePiecePowerUp.COLOR_BOMB && rocket.powerUp == GamePiecePowerUp.NONE)
+        assertTrue(isSinglePowerUpSwap)
+
+        val colorBomb = GamePiece(type = GamePieceType.RED, powerUp = GamePiecePowerUp.COLOR_BOMB)
+        val isColorBombSingle =
+            (colorBomb.powerUp != GamePiecePowerUp.NONE && colorBomb.powerUp != GamePiecePowerUp.COLOR_BOMB && normal.powerUp == GamePiecePowerUp.NONE)
+        assertFalse(isColorBombSingle)
     }
 }

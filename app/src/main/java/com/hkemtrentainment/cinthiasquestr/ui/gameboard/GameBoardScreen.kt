@@ -1,5 +1,6 @@
 package com.hkemtrentainment.cinthiasquestr.ui.gameboard
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -175,6 +176,12 @@ fun GameBoardScreen(
 ) {
     val gameState by viewModel.gameState.collectAsState()
     var showPauseDialog by remember { mutableStateOf(false) }
+    var pendingQuitAction by remember { mutableStateOf<String?>(null) }
+
+    BackHandler(enabled = !gameState.isGameWon && !gameState.isGameOver && !showPauseDialog) {
+        viewModel.cancelActiveBooster()
+        showPauseDialog = true
+    }
 
     val context = LocalContext.current
     val app = remember(context) { context.applicationContext as CinthiasQuestApp }
@@ -1034,6 +1041,7 @@ fun GameBoardScreen(
                 targetScore = gameState.targetScore,
                 coins = gameState.coins,
                 winStreak = gameState.winStreak,
+                objectives = gameState.objectives,
                 onWatchAdClick = {
                     adMobManager.showRewardedAd(
                         activity = context.findActivity(),
@@ -1073,15 +1081,65 @@ fun GameBoardScreen(
                 onToggleReducedMotion = { viewModel.toggleReducedMotion(it) },
                 onOpenTutorialClick = { viewModel.openTutorial() },
                 onRestartClick = {
-                    runLevelTransitionWithAds {
-                        viewModel.retryLevel()
+                    if (gameState.hasMadeMove) {
+                        pendingQuitAction = "RESTART"
+                    } else {
+                        showPauseDialog = false
+                        runLevelTransitionWithAds {
+                            viewModel.retryLevel()
+                        }
                     }
                 },
                 onResumeClick = { showPauseDialog = false },
                 onQuitClick = {
-                    showPauseDialog = false
-                    runLevelTransitionWithAds {
-                        onWorldMapClick()
+                    if (gameState.hasMadeMove) {
+                        pendingQuitAction = "QUIT"
+                    } else {
+                        showPauseDialog = false
+                        runLevelTransitionWithAds {
+                            onWorldMapClick()
+                        }
+                    }
+                }
+            )
+        }
+
+        if (pendingQuitAction != null) {
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { pendingQuitAction = null },
+                title = {
+                    Text(
+                        text = if (pendingQuitAction == "RESTART") "¿Reiniciar nivel?" else "¿Salir al mapa?",
+                        fontWeight = FontWeight.Black
+                    )
+                },
+                text = {
+                    Text(
+                        text = "Ya hiciste al menos una jugada. Si salís o reiniciás ahora, se perderá tu racha de victorias actual."
+                    )
+                },
+                confirmButton = {
+                    androidx.compose.material3.TextButton(
+                        onClick = {
+                            val action = pendingQuitAction
+                            pendingQuitAction = null
+                            showPauseDialog = false
+                            viewModel.breakWinStreakOnQuit()
+                            runLevelTransitionWithAds {
+                                if (action == "RESTART") {
+                                    viewModel.retryLevel()
+                                } else {
+                                    onWorldMapClick()
+                                }
+                            }
+                        }
+                    ) {
+                        Text("Sí, continuar", color = Color(0xFFD32F2F), fontWeight = FontWeight.Bold)
+                    }
+                },
+                dismissButton = {
+                    androidx.compose.material3.TextButton(onClick = { pendingQuitAction = null }) {
+                        Text("Seguir jugando", fontWeight = FontWeight.Bold)
                     }
                 }
             )

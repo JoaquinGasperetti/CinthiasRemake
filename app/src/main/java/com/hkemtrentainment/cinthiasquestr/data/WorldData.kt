@@ -576,8 +576,7 @@ object WorldRepository {
             shape = BoardShape.CROWN_OF_FIRE,
             targetScore = 9500,
             moves = 12,
-            colors = ALL_SIX_COLORS,
-            prePlacedRelics = listOf(PrePlacedRelic(3, 3, GamePiecePowerUp.EXPLOSIVE_BOMB))
+            colors = ALL_SIX_COLORS
         )
     )
 
@@ -665,11 +664,14 @@ object WorldRepository {
         }
         if (objectives.size < 2 && colors.isNotEmpty()) {
             val primaryColor = colors[level % colors.size]
-            objectives.add(LevelObjective(ObjectiveType.GEM, (10 + level).coerceAtMost(28), pieceType = primaryColor))
+            objectives.add(LevelObjective(ObjectiveType.GEM, (10 + level).coerceAtMost(14), pieceType = primaryColor))
         }
         if (objectives.size < 2 && colors.size >= 2) {
             val secondaryColor = colors[(level + 2) % colors.size]
             objectives.add(LevelObjective(ObjectiveType.GEM, (8 + level / 2).coerceAtMost(22), pieceType = secondaryColor))
+        }
+        if (level == 25) {
+            objectives.add(LevelObjective(ObjectiveType.GEM, 14, pieceType = GamePieceType.BLUE))
         }
         return objectives
     }

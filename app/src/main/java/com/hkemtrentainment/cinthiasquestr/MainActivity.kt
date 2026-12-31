@@ -45,6 +45,14 @@ class MainActivity : ComponentActivity() {
                         onBackClick = { navigator.goBack() },
                         onLevelSelect = { levelNumber ->
                             navigator.navigate(Screen.GameBoard(level = levelNumber))
+                        },
+                        onLevelSelectWithBoosters = { levelNumber, boosters ->
+                            navigator.navigate(
+                                Screen.GameBoard(
+                                    level = levelNumber,
+                                    preLevelBoosters = boosters.map { it.name }
+                                )
+                            )
                         }
                     )
                 }

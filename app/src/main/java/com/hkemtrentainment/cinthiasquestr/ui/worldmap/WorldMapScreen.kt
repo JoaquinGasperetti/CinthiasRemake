@@ -103,6 +103,7 @@ import kotlin.math.sin
 fun WorldMapScreen(
     onBackClick: () -> Unit,
     onLevelSelect: (Int) -> Unit,
+    onLevelSelectWithBoosters: (Int, Set<com.hkemtrentainment.cinthiasquestr.ui.gameboard.GamePiecePowerUp>) -> Unit = { lvl, _ -> onLevelSelect(lvl) },
     viewModel: WorldMapViewModel = viewModel(
         factory = WorldMapViewModel.Factory(
             (LocalContext.current.applicationContext as CinthiasQuestApp).playerRepository
@@ -168,9 +169,9 @@ fun WorldMapScreen(
             levelNumber = levelNum,
             starsEarned = uiState.levelStars[levelNum] ?: 0,
             winStreak = uiState.winStreak,
-            hammerCount = uiState.hammerCount,
-            dynamiteCount = uiState.dynamiteCount,
-            shuffleCount = uiState.shuffleCount,
+            hammerCount = uiState.preLevelRocketCount,
+            dynamiteCount = uiState.preLevelTntCount,
+            shuffleCount = uiState.preLevelColorBombCount,
             blessingAlreadyClaimed = uiState.preBattleBlessingClaimedForLevel == levelNum,
             onRequestBlessingAd = {
                 soundManager.play(GameSound.TILE_SELECT)
@@ -182,6 +183,13 @@ fun WorldMapScreen(
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 viewModel.dismissDetailDialog()
                 onLevelSelect(selected)
+            },
+            onPlayWithBoosters = { selected, boosters ->
+                soundManager.play(GameSound.MATCH_SUCCESS_GEM)
+                adMobManager.recordUserAction()
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                viewModel.dismissDetailDialog()
+                onLevelSelectWithBoosters(selected, boosters)
             },
             onDismiss = {
                 soundManager.play(GameSound.TILE_DESELECT)

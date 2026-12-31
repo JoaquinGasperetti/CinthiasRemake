@@ -37,6 +37,9 @@ data class PlayerData(
     val shuffle: Int = 1,
     val arrow: Int = 1,
     val cannon: Int = 1,
+    val preLevelRocket: Int = 1,
+    val preLevelTnt: Int = 1,
+    val preLevelColorBomb: Int = 1,
     val levelStars: Map<Int, Int> = emptyMap(), // Map of level number -> earned stars (1..3)
     // Retención y Meta-Progresión
     val winStreak: Int = 0, // Niveles ganados de forma consecutiva (otorga Power-Ups al inicio del nivel)

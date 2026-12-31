@@ -314,39 +314,45 @@ fun LevelDetailDialog(
                                 RoyalPreLevelBoosterSlot(
                                     label = "Cohete",
                                     drawableRes = R.drawable.line_blaster_blue,
-                                    count = hammerCount.coerceAtLeast(1),
+                                    count = hammerCount.coerceAtLeast(0),
                                     isSelected = GamePiecePowerUp.ROCKET_H in selectedBoosters,
                                     onClick = {
-                                        selectedBoosters = if (GamePiecePowerUp.ROCKET_H in selectedBoosters) {
-                                            selectedBoosters - GamePiecePowerUp.ROCKET_H
-                                        } else {
-                                            selectedBoosters + GamePiecePowerUp.ROCKET_H
+                                        if (hammerCount > 0) {
+                                            selectedBoosters = if (GamePiecePowerUp.ROCKET_H in selectedBoosters) {
+                                                selectedBoosters - GamePiecePowerUp.ROCKET_H
+                                            } else {
+                                                selectedBoosters + GamePiecePowerUp.ROCKET_H
+                                            }
                                         }
                                     }
                                 )
                                 RoyalPreLevelBoosterSlot(
                                     label = "TNT",
                                     drawableRes = R.drawable.bomb_red,
-                                    count = dynamiteCount.coerceAtLeast(1),
+                                    count = dynamiteCount.coerceAtLeast(0),
                                     isSelected = GamePiecePowerUp.EXPLOSIVE_BOMB in selectedBoosters,
                                     onClick = {
-                                        selectedBoosters = if (GamePiecePowerUp.EXPLOSIVE_BOMB in selectedBoosters) {
-                                            selectedBoosters - GamePiecePowerUp.EXPLOSIVE_BOMB
-                                        } else {
-                                            selectedBoosters + GamePiecePowerUp.EXPLOSIVE_BOMB
+                                        if (dynamiteCount > 0) {
+                                            selectedBoosters = if (GamePiecePowerUp.EXPLOSIVE_BOMB in selectedBoosters) {
+                                                selectedBoosters - GamePiecePowerUp.EXPLOSIVE_BOMB
+                                            } else {
+                                                selectedBoosters + GamePiecePowerUp.EXPLOSIVE_BOMB
+                                            }
                                         }
                                     }
                                 )
                                 RoyalPreLevelBoosterSlot(
                                     label = "Bola",
                                     drawableRes = R.drawable.color_bomb,
-                                    count = shuffleCount.coerceAtLeast(1),
+                                    count = shuffleCount.coerceAtLeast(0),
                                     isSelected = GamePiecePowerUp.COLOR_BOMB in selectedBoosters,
                                     onClick = {
-                                        selectedBoosters = if (GamePiecePowerUp.COLOR_BOMB in selectedBoosters) {
-                                            selectedBoosters - GamePiecePowerUp.COLOR_BOMB
-                                        } else {
-                                            selectedBoosters + GamePiecePowerUp.COLOR_BOMB
+                                        if (shuffleCount > 0) {
+                                            selectedBoosters = if (GamePiecePowerUp.COLOR_BOMB in selectedBoosters) {
+                                                selectedBoosters - GamePiecePowerUp.COLOR_BOMB
+                                            } else {
+                                                selectedBoosters + GamePiecePowerUp.COLOR_BOMB
+                                            }
                                         }
                                     }
                                 )
@@ -453,7 +459,7 @@ private fun RoyalPreLevelBoosterSlot(
         modifier = Modifier
             .size(78.dp)
             .scale(scale)
-            .clickable(onClick = onClick),
+            .clickable(enabled = count > 0, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         // Sombra 3D

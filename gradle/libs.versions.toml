@@ -26,9 +26,9 @@ kotlinxCoroutinesCore = "1.10.2"
 datastorePreferences = "1.1.7"
 material = "1.14.0"
 fragment = "1.9.1"
-firebaseBom = "33.7.0"
+firebaseBom = "35.2.0"
 googleServicesPlugin = "4.6.0"
-playServicesAds = "23.6.0"
+playServicesAds = "25.5.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }

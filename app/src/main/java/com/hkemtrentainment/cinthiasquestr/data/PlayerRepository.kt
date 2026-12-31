@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import java.io.IOException
+import java.util.Calendar
+import java.util.TimeZone
 
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "player_prefs")
 
@@ -28,6 +30,9 @@ class PlayerRepository(private val dataStore: DataStore<Preferences>) {
         val SHUFFLE = intPreferencesKey("shuffle")
         val ARROW = intPreferencesKey("arrow")
         val CANNON = intPreferencesKey("cannon")
+        val PRE_LEVEL_ROCKET = intPreferencesKey("pre_level_rocket")
+        val PRE_LEVEL_TNT = intPreferencesKey("pre_level_tnt")
+        val PRE_LEVEL_COLOR_BOMB = intPreferencesKey("pre_level_color_bomb")
         val LEVEL_STARS = stringPreferencesKey("level_stars")
         val WIN_STREAK = intPreferencesKey("win_streak")
         val BEST_WIN_STREAK = intPreferencesKey("best_win_streak")
@@ -45,7 +50,7 @@ class PlayerRepository(private val dataStore: DataStore<Preferences>) {
         val REDUCED_MOTION = booleanPreferencesKey("reduced_motion")
     }
 
-    private fun currentEpochDay(): Long = System.currentTimeMillis() / MILLIS_PER_DAY
+    private fun currentEpochDay(): Long = computeLocalEpochDay(System.currentTimeMillis(), TimeZone.getDefault())
 
     val playerDataFlow: Flow<PlayerData> = dataStore.data
         .catch { exception ->
@@ -77,6 +82,9 @@ class PlayerRepository(private val dataStore: DataStore<Preferences>) {
                 shuffle = preferences[PreferencesKeys.SHUFFLE] ?: 1,
                 arrow = preferences[PreferencesKeys.ARROW] ?: 1,
                 cannon = preferences[PreferencesKeys.CANNON] ?: 1,
+                preLevelRocket = preferences[PreferencesKeys.PRE_LEVEL_ROCKET] ?: 1,
+                preLevelTnt = preferences[PreferencesKeys.PRE_LEVEL_TNT] ?: 1,
+                preLevelColorBomb = preferences[PreferencesKeys.PRE_LEVEL_COLOR_BOMB] ?: 1,
                 levelStars = starsMap,
                 winStreak = preferences[PreferencesKeys.WIN_STREAK] ?: 0,
                 bestWinStreak = preferences[PreferencesKeys.BEST_WIN_STREAK] ?: 0,
@@ -192,6 +200,35 @@ class PlayerRepository(private val dataStore: DataStore<Preferences>) {
             }
         }
         return result
+    }
+
+    /**
+     * Consume una unidad de cada potenciador previo al nivel (Cohete, TNT, Bola de luz)
+     * que realmente tenga stock disponible (> 0). Devuelve el conjunto efectivamente consumido.
+     */
+    suspend fun consumePreLevelBoosters(
+        requested: Set<com.hkemtrentainment.cinthiasquestr.ui.gameboard.GamePiecePowerUp>
+    ): Set<com.hkemtrentainment.cinthiasquestr.ui.gameboard.GamePiecePowerUp> {
+        if (requested.isEmpty()) return emptySet()
+        val consumed = mutableSetOf<com.hkemtrentainment.cinthiasquestr.ui.gameboard.GamePiecePowerUp>()
+        dataStore.edit { preferences ->
+            for (powerUp in requested) {
+                val key = when (powerUp) {
+                    com.hkemtrentainment.cinthiasquestr.ui.gameboard.GamePiecePowerUp.ROCKET_H,
+                    com.hkemtrentainment.cinthiasquestr.ui.gameboard.GamePiecePowerUp.ROCKET_V,
+                    com.hkemtrentainment.cinthiasquestr.ui.gameboard.GamePiecePowerUp.LINE_BLASTER -> PreferencesKeys.PRE_LEVEL_ROCKET
+                    com.hkemtrentainment.cinthiasquestr.ui.gameboard.GamePiecePowerUp.EXPLOSIVE_BOMB -> PreferencesKeys.PRE_LEVEL_TNT
+                    com.hkemtrentainment.cinthiasquestr.ui.gameboard.GamePiecePowerUp.COLOR_BOMB -> PreferencesKeys.PRE_LEVEL_COLOR_BOMB
+                    else -> null
+                } ?: continue
+                val current = preferences[key] ?: 1
+                if (current > 0) {
+                    preferences[key] = current - 1
+                    consumed.add(powerUp)
+                }
+            }
+        }
+        return consumed
     }
 
     suspend fun updateBoosterCount(type: BoosterType, amount: Int) {
@@ -365,6 +402,12 @@ class PlayerRepository(private val dataStore: DataStore<Preferences>) {
         cloudDynamite: Int,
         cloudShuffle: Int,
         cloudStars: Map<Int, Int>,
+        cloudArrow: Int = 1,
+        cloudCannon: Int = 1,
+        cloudStarChestClaimedTier: Int = 0,
+        cloudPreLevelRocket: Int = 1,
+        cloudPreLevelTnt: Int = 1,
+        cloudPreLevelColorBomb: Int = 1,
         cloudWinStreak: Int = 0,
         cloudBestWinStreak: Int = 0,
         cloudDailyLoginStreak: Int = 1,
@@ -382,6 +425,24 @@ class PlayerRepository(private val dataStore: DataStore<Preferences>) {
 
             val localShuffle = preferences[PreferencesKeys.SHUFFLE] ?: 1
             preferences[PreferencesKeys.SHUFFLE] = maxOf(localShuffle, cloudShuffle)
+
+            val localArrow = preferences[PreferencesKeys.ARROW] ?: 1
+            preferences[PreferencesKeys.ARROW] = maxOf(localArrow, cloudArrow)
+
+            val localCannon = preferences[PreferencesKeys.CANNON] ?: 1
+            preferences[PreferencesKeys.CANNON] = maxOf(localCannon, cloudCannon)
+
+            val localStarChestTier = preferences[PreferencesKeys.STAR_CHEST_TIER] ?: 0
+            preferences[PreferencesKeys.STAR_CHEST_TIER] = maxOf(localStarChestTier, cloudStarChestClaimedTier)
+
+            val localPreRocket = preferences[PreferencesKeys.PRE_LEVEL_ROCKET] ?: 1
+            preferences[PreferencesKeys.PRE_LEVEL_ROCKET] = maxOf(localPreRocket, cloudPreLevelRocket)
+
+            val localPreTnt = preferences[PreferencesKeys.PRE_LEVEL_TNT] ?: 1
+            preferences[PreferencesKeys.PRE_LEVEL_TNT] = maxOf(localPreTnt, cloudPreLevelTnt)
+
+            val localPreColorBomb = preferences[PreferencesKeys.PRE_LEVEL_COLOR_BOMB] ?: 1
+            preferences[PreferencesKeys.PRE_LEVEL_COLOR_BOMB] = maxOf(localPreColorBomb, cloudPreLevelColorBomb)
 
             val localStreak = preferences[PreferencesKeys.WIN_STREAK] ?: 0
             preferences[PreferencesKeys.WIN_STREAK] = maxOf(localStreak, cloudWinStreak)
@@ -415,6 +476,17 @@ class PlayerRepository(private val dataStore: DataStore<Preferences>) {
 
     companion object {
         private const val MILLIS_PER_DAY = 86_400_000L
+
+        /**
+         * Calcula el día calendario local (compatible con minSdk 24 sin java.time).
+         */
+        internal fun computeLocalEpochDay(nowMillis: Long, timeZone: TimeZone = TimeZone.getDefault()): Long {
+            val cal = Calendar.getInstance(timeZone).apply {
+                timeInMillis = nowMillis
+            }
+            val offsetMillis = timeZone.getOffset(nowMillis).toLong()
+            return (cal.timeInMillis + offsetMillis) / MILLIS_PER_DAY
+        }
 
         internal fun parseStars(starsStr: String?): Map<Int, Int> {
             if (starsStr.isNullOrEmpty()) return emptyMap()

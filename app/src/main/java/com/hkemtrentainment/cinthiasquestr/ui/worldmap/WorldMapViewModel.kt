@@ -21,6 +21,9 @@ data class WorldMapUiState(
     val hammerCount: Int = 1,
     val dynamiteCount: Int = 1,
     val shuffleCount: Int = 1,
+    val preLevelRocketCount: Int = 1,
+    val preLevelTntCount: Int = 1,
+    val preLevelColorBombCount: Int = 1,
     val selectedWorld: WorldConfig = WorldRepository.WORLDS.first(),
     val activeDetailLevel: Int? = null,
     val preBattleBlessingClaimedForLevel: Int? = null
@@ -46,6 +49,9 @@ class WorldMapViewModel(private val playerRepository: PlayerRepository) : ViewMo
                         hammerCount = playerData.hammer,
                         dynamiteCount = playerData.dynamite,
                         shuffleCount = playerData.shuffle,
+                        preLevelRocketCount = playerData.preLevelRocket,
+                        preLevelTntCount = playerData.preLevelTnt,
+                        preLevelColorBombCount = playerData.preLevelColorBomb,
                         selectedWorld = currentWorld
                     )
                 }

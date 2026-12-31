@@ -56,7 +56,9 @@ import com.hkemtrentainment.cinthiasquestr.ui.components.MedievalPalette
 import com.hkemtrentainment.cinthiasquestr.ui.components.RoyalParchmentCard
 import com.hkemtrentainment.cinthiasquestr.ui.components.StreakFlameIcon
 import com.hkemtrentainment.cinthiasquestr.ui.gameboard.CinthiaAnimatedPortrait
+import com.hkemtrentainment.cinthiasquestr.data.ObjectiveType
 import com.hkemtrentainment.cinthiasquestr.ui.gameboard.CinthiaState
+import com.hkemtrentainment.cinthiasquestr.ui.gameboard.LevelObjectiveProgress
 import com.hkemtrentainment.cinthiasquestr.ui.theme.CinthiasQuestTheme
 
 @Composable
@@ -65,14 +67,42 @@ fun OutOfMovesDialog(
     targetScore: Int = 1600,
     coins: Int = 100,
     winStreak: Int = 0,
+    objectives: List<LevelObjectiveProgress> = emptyList(),
     continueCoinCost: Int = 80,
     onWatchAdClick: () -> Unit,
     onContinueWithCoinsClick: () -> Unit = {},
     onRetryClick: () -> Unit = {},
     onQuitClick: () -> Unit
 ) {
-    val pointsMissing = maxOf(0, targetScore - score)
-    val percentReached = if (targetScore > 0) ((score * 100) / targetScore).coerceIn(0, 99) else 0
+    val totalObjTarget = objectives.sumOf { it.targetCount }
+    val totalObjDone = objectives.sumOf { it.currentCount.coerceAtMost(it.targetCount) }
+    val totalObjMissing = objectives.sumOf { it.remaining }
+    val percentReached = if (totalObjTarget > 0) {
+        ((totalObjDone * 100) / totalObjTarget).coerceIn(0, 99)
+    } else if (targetScore > 0) {
+        ((score * 100) / targetScore).coerceIn(0, 99)
+    } else 0
+    val missingSummaryText = if (objectives.isNotEmpty()) {
+        val pending = objectives.filter { !it.isCompleted }.joinToString(" · ") { obj ->
+            val label = when (obj.type) {
+                ObjectiveType.BOX -> "cajas"
+                ObjectiveType.GRASS -> "césped"
+                ObjectiveType.GEM -> when (obj.pieceType) {
+                    com.hkemtrentainment.cinthiasquestr.ui.gameboard.GamePieceType.RED -> "rojas"
+                    com.hkemtrentainment.cinthiasquestr.ui.gameboard.GamePieceType.BLUE -> "azules"
+                    com.hkemtrentainment.cinthiasquestr.ui.gameboard.GamePieceType.GREEN -> "verdes"
+                    com.hkemtrentainment.cinthiasquestr.ui.gameboard.GamePieceType.YELLOW -> "amarillas"
+                    com.hkemtrentainment.cinthiasquestr.ui.gameboard.GamePieceType.PURPLE -> "violetas"
+                    com.hkemtrentainment.cinthiasquestr.ui.gameboard.GamePieceType.MAGENTA -> "rosas"
+                    null -> "gemas"
+                }
+            }
+            "${obj.remaining} $label"
+        }
+        if (pending.isNotEmpty()) "Faltan: $pending" else "Solo falta $totalObjMissing para ganar"
+    } else {
+        "Solo faltan ${maxOf(0, targetScore - score)} pts para ganar el nivel"
+    }
     val animatedProgress by animateFloatAsState(
         targetValue = (percentReached / 100f).coerceIn(0.06f, 0.99f),
         animationSpec = tween(durationMillis = 600, easing = FastOutSlowInEasing),
@@ -135,8 +165,8 @@ fun OutOfMovesDialog(
                                     color = Color.White
                                 )
                                 Text(
-                                    text = "Solo faltan $pointsMissing pts para ganar el nivel",
-                                    fontSize = 16.sp,
+                                    text = missingSummaryText,
+                                    fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = MedievalPalette.GoldBright
                                 )
