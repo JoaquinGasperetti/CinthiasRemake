@@ -12,5 +12,8 @@ sealed class Screen : NavKey {
     data object WorldMap : Screen()
 
     @Serializable
-    data class GameBoard(val level: Int = 1) : Screen()
+    data class GameBoard(
+        val level: Int = 1,
+        val preLevelBoosters: List<String> = emptyList()
+    ) : Screen()
 }

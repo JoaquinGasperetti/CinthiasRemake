@@ -642,7 +642,7 @@ class GameViewModel(
         logicalGrid[r2][c2] = temp
         syncUI()
 
-        delay(210) // Tiempo ágil de animación de swap
+        delay(130) // Swap rápido y fluido estilo Royal Match
 
         val movedPiece = logicalGrid[r2][c2]
         val otherPiece = logicalGrid[r1][c1]
@@ -684,7 +684,7 @@ class GameViewModel(
             logicalGrid[r1][c1] = logicalGrid[r2][c2]
             logicalGrid[r2][c2] = tempBack
             syncUI()
-            delay(240)
+            delay(150)
             _uiState.update {
                 it.copy(
                     boardState = BoardState.IDLE,
@@ -1101,8 +1101,8 @@ class GameViewModel(
             val shakeIntensity = when {
                 GamePiecePowerUp.COLOR_BOMB in triggeredPowerUps || finalDestructionSet.size >= 12 -> 18f
                 powerUpTriggered || combo >= 3 -> 12f
-                combo == 2 || hasBigMatch -> 8f
-                else -> 4.5f
+                combo == 2 || hasBigMatch -> 10.5f
+                else -> 6.0f
             }
             val shakeCycles = if (powerUpTriggered || combo >= 3) 6 else 4
             _effects.emit(GameEffect.ScreenShake(intensityPx = shakeIntensity, cycles = shakeCycles))
@@ -1188,7 +1188,7 @@ class GameViewModel(
                 }
             }
 
-            delay(180)
+            delay(115)
             _uiState.update { it.copy(matchParticles = emptySet()) }
 
             processDestructionForObjectivesAndObstacles(
@@ -1223,7 +1223,7 @@ class GameViewModel(
             syncUI()
             // Sonido de caída / aterrizaje de gemas
             _effects.emit(GameEffect.PlaySound(GameSound.GEM_LAND, delayMs = 120L))
-            delay(270)
+            delay(185)
 
             matches = findMatches()
         }

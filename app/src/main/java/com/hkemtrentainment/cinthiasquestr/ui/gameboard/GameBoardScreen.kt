@@ -44,6 +44,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -157,14 +160,16 @@ private class VisualLaserBeam(
 @Composable
 fun GameBoardScreen(
     selectedLevel: Int = 1,
+    preLevelBoosters: Set<GamePiecePowerUp> = emptySet(),
     onPauseClick: () -> Unit,
     onNextLevelClick: (Int) -> Unit = {},
     onWorldMapClick: () -> Unit = onPauseClick,
     viewModel: GameViewModel = viewModel(
-        key = "game_level_$selectedLevel",
+        key = "game_level_${selectedLevel}_${preLevelBoosters.joinToString("_") { it.name }}",
         factory = GameViewModel.Factory(
             playerRepository = (LocalContext.current.applicationContext as CinthiasQuestApp).playerRepository,
-            selectedLevel = selectedLevel
+            selectedLevel = selectedLevel,
+            preLevelBoosters = preLevelBoosters
         )
     )
 ) {
@@ -367,6 +372,7 @@ fun GameBoardScreen(
                     level = gameState.level,
                     coins = gameState.coins,
                     winStreak = gameState.winStreak,
+                    cinthiaState = gameState.cinthiaState,
                     objectives = gameState.objectives,
                     onPauseClick = {
                         viewModel.cancelActiveBooster()
@@ -385,7 +391,11 @@ fun GameBoardScreen(
                     BoosterBar(
                         inventory = gameState.boosterInventory,
                         activeBooster = gameState.activeBooster,
-                        onBoosterClick = { viewModel.onBoosterSelected(it) }
+                        onBoosterClick = { viewModel.onBoosterSelected(it) },
+                        onSettingsClick = {
+                            viewModel.cancelActiveBooster()
+                            showPauseDialog = true
+                        }
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     AdMobBanner(modifier = Modifier.fillMaxWidth())
@@ -397,16 +407,16 @@ fun GameBoardScreen(
             Box(modifier = Modifier.fillMaxSize()) {
                 var characterRowHeightPx by remember { mutableIntStateOf(0) }
                 val characterRowHeight = with(LocalDensity.current) { characterRowHeightPx.toDp() }
-                val boardPadding = 4.dp
+                val boardPadding = 6.dp
                 val maxBoardWidth = totalWidth - boardPadding * 2
-                val maxBoardHeight = totalHeight * 0.68f
-                val minBoardTop = innerPadding.calculateTopPadding() + characterRowHeight + 8.dp
-                val safeBottomLimit = bottomBarTopHeight - 4.dp
+                val maxBoardHeight = totalHeight * 0.72f
+                val minBoardTop = innerPadding.calculateTopPadding() + 8.dp
+                val safeBottomLimit = bottomBarTopHeight - 6.dp
                 val availableBoardHeight = (safeBottomLimit - minBoardTop).coerceAtLeast(1.dp)
                 val boardSize = minOf(maxBoardWidth, maxBoardHeight, availableBoardHeight)
 
-                // Centrar verticalmente el tablero en la franja disponible bajo la cornisa de Cinthia
-                val preferredBoardTop = minBoardTop + (availableBoardHeight - boardSize) * 0.25f
+                // Centrar el tablero grande en el espacio disponible (exactamente como Royal Match)
+                val preferredBoardTop = minBoardTop + (availableBoardHeight - boardSize) * 0.45f
 
                 val boardInset = boardSize * 0.018f
                 val cellSize = (boardSize - boardInset * 2f) / 8
@@ -422,126 +432,7 @@ fun GameBoardScreen(
                         else -> null
                     }
                 } else null
-                Row(
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = innerPadding.calculateTopPadding())
-                        .fillMaxWidth()
-                        .onSizeChanged { characterRowHeightPx = it.height }
-                        .background(MedievalPalette.IronDark.copy(alpha = 0.92f), RoundedCornerShape(14.dp))
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    val roomForCharacter = (
-                        safeBottomLimit - innerPadding.calculateTopPadding() -
-                            minOf(maxBoardWidth, maxBoardHeight) * 0.78f - 16.dp
-                        ).coerceAtLeast(72.dp)
-                    // Reserve the full raised-sword frame for every state so the body never changes scale.
-                    val characterHeight = minOf(
-                        320.dp, totalWidth * 0.50f / 0.825f, totalHeight * 0.36f, roomForCharacter
-                    )
-                    Box(
-                        Modifier.width(characterHeight * 0.825f).height(characterHeight).background(
-                            Brush.radialGradient(listOf(Color(0xFF50768A), Color.Transparent)),
-                            RoundedCornerShape(16.dp)
-                        )
-                    ) {
-                        CinthiaAnimatedPortrait(
-                            state = gameState.cinthiaState,
-                            modifier = Modifier.fillMaxSize().padding(2.dp),
-                            gameplayFraming = true
-                        )
-                    }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(activeShape.displayName, color = MedievalPalette.GoldBright,
-                            fontSize = 16.sp, fontWeight = FontWeight.Black)
-                        val message = coachMessage ?: gameState.streakBannerText ?: gameState.cinthiaSpeech
-                        if (message != null) {
-                            Text(message, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                        }
-                        Surface(
-                            color = MedievalPalette.IronDark,
-                            shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.5.dp, MedievalPalette.GoldBright),
-                            modifier = Modifier.heightIn(min = 48.dp).clickable {
-                                soundManager.play(GameSound.TILE_SELECT)
-                                viewModel.openTutorial()
-                            }
-                        ) {
-                            Box(Modifier.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
-                                Text("Guía", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            }
-                        }
-                    }
-                }
-
-                if (isSelectingBoosterTarget) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .zIndex(1f)
-                            .background(Color.Black.copy(alpha = 0.65f))
-                            .clickable { viewModel.cancelActiveBooster() }
-                    ) {
-                        Surface(
-                            color = MedievalPalette.IronDark,
-                            shape = RoundedCornerShape(16.dp),
-                            modifier = Modifier
-                                .align(Alignment.TopCenter)
-                                .padding(top = 20.dp, start = 16.dp, end = 16.dp)
-                                .border(2.dp, MedievalPalette.GoldBright, RoundedCornerShape(16.dp))
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Text(
-                                    text = "SELECCIONA UNA CASILLA PARA USAR ${gameState.activeBooster?.displayName?.uppercase() ?: ""}",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MedievalPalette.GoldBright,
-                                    fontWeight = FontWeight.Black,
-                                    textAlign = TextAlign.Center
-                                )
-                                TextButton(onClick = { viewModel.cancelActiveBooster() }) {
-                                    Text(
-                                        text = "Cancelar Acción",
-                                        color = Color(0xFFF6EAD4),
-                                        fontSize = 16.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                var activeDragCell by remember { mutableStateOf<Pair<Int, Int>?>(null) }
-                var dragOffsetX by remember { mutableFloatStateOf(0f) }
-                var dragOffsetY by remember { mutableFloatStateOf(0f) }
-                var isHorizontalDrag by remember { mutableStateOf<Boolean?>(null) }
-
-                LaunchedEffect(gameState.boardState, gameState.isGameOver, gameState.isGameWon) {
-                    if (gameState.boardState != BoardState.IDLE || gameState.isGameOver || gameState.isGameWon) {
-                        activeDragCell = null
-                        dragOffsetX = 0f
-                        dragOffsetY = 0f
-                        isHorizontalDrag = null
-                    }
-                }
-
-                val animatedDragX by animateFloatAsState(
-                    targetValue = dragOffsetX,
-                    animationSpec = tween(durationMillis = 100, easing = FastOutSlowInEasing),
-                    label = "dragX"
-                )
-                val animatedDragY by animateFloatAsState(
-                    targetValue = dragOffsetY,
-                    animationSpec = tween(durationMillis = 100, easing = FastOutSlowInEasing),
-                    label = "dragY"
-                )
-
-                // Contenedor del Tablero Adaptativo con Silueta según BoardShape
+                /* Cinthia ahora vive dentro del arco dorado del HUD superior (estilo Royal Match) */
                 Box(
                     modifier = Modifier
                         .size(boardSize)
@@ -634,7 +525,7 @@ fun GameBoardScreen(
                                 val obs = gameState.obstacleGrid.getOrNull(r)?.getOrNull(c) ?: BoardObstacle.NONE
                                 val obsLayers = gameState.obstacleLayerGrid.getOrNull(r)?.getOrNull(c) ?: 0
 
-                                val cellColor = if ((r + c) % 2 == 0) Color(0xFFEDF4FF) else Color(0xFFD2E4FA)
+                                val cellColor = if ((r + c) % 2 == 0) Color(0xFFAEBDF5) else Color(0xFF98ABEE)
                                 drawRoundRect(
                                     color = cellColor,
                                     topLeft = Offset(left.toFloat() + 0.5f, top.toFloat() + 0.5f),
@@ -1274,12 +1165,13 @@ private fun FloatingPopupsOverlay(
 fun BoosterBar(
     inventory: Map<BoosterType, Int>,
     activeBooster: BoosterType?,
-    onBoosterClick: (BoosterType) -> Unit
+    onBoosterClick: (BoosterType) -> Unit,
+    onSettingsClick: () -> Unit = {}
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 2.dp, horizontal = 14.dp),
+            .padding(vertical = 4.dp, horizontal = 10.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -1307,6 +1199,33 @@ fun BoosterBar(
             isActive = activeBooster == BoosterType.SHUFFLE,
             onClick = { onBoosterClick(BoosterType.SHUFFLE) }
         )
+
+        // 5to botón circular: Ajustes / Pausa (exactamente como en Royal Match)
+        Box(
+            modifier = Modifier
+                .size(60.dp)
+                .shadow(7.dp, CircleShape)
+                .clip(CircleShape)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color(0xFF4292FF), Color(0xFF1557C9), Color(0xFF0A2F7A))
+                    )
+                )
+                .border(
+                    width = 3.5.dp,
+                    brush = Brush.verticalGradient(listOf(Color(0xFFFFE97D), Color(0xFFD99518))),
+                    shape = CircleShape
+                )
+                .clickable(onClick = onSettingsClick),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Default.Settings,
+                contentDescription = "Ajustes",
+                tint = Color.White,
+                modifier = Modifier.size(32.dp)
+            )
+        }
     }
 }
 
@@ -1318,101 +1237,71 @@ fun BoosterItem(
     onClick: () -> Unit
 ) {
     val scale by animateFloatAsState(
-        targetValue = if (isActive) 1.15f else 1.0f,
+        targetValue = if (isActive) 1.16f else 1.0f,
         animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy),
         label = "boosterScale"
     )
 
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .scale(scale)
-            .clickable(onClick = onClick)
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Box(
-                modifier = Modifier
-                    .size(50.dp)
-                    .offset(y = 3.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(MedievalPalette.InkOutline)
-            )
-            Box(
-                modifier = Modifier
-                    .size(50.dp)
-                    .shadow(6.dp, RoundedCornerShape(14.dp))
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(
-                        if (isActive) {
-                            Brush.verticalGradient(listOf(Color(0xFFFFE082), Color(0xFFFF8F00)))
-                        } else {
-                            Brush.verticalGradient(listOf(MedievalPalette.IronHighlight, MedievalPalette.IronDark))
-                        }
-                    )
-                    .border(
-                        width = 2.dp,
-                        color = if (isActive) Color.White else MedievalPalette.BrassFrame,
-                        shape = RoundedCornerShape(14.dp)
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                BoosterCanvasIcon(
-                    type = type,
-                    size = 34.dp
-                )
-            }
-
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .offset(x = 5.dp, y = (-4).dp)
-                    .size(24.dp)
-                    .clip(CircleShape)
-                    .background(if (count > 0) Color(0xFFD32F2F) else Color(0xFF546E7A))
-                    .border(1.5.dp, Color.White, CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "$count",
-                    color = Color.White,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Black
-                )
-            }
-        }
-
-        Surface(
-            color = MedievalPalette.IronDark.copy(alpha = 0.92f),
-            shape = RoundedCornerShape(8.dp),
-            border = BorderStroke(1.dp, if (isActive) MedievalPalette.GoldBright else MedievalPalette.BrassFrame),
-            modifier = Modifier.offset(y = (-3).dp)
-        ) {
-            Text(
-                text = type.displayName.uppercase(),
-                color = if (isActive) MedievalPalette.GoldBright else Color(0xFFF6EAD4),
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Black,
-                modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
-            )
-        }
-    }
-}
-
-@Composable
-fun AdMobPlaceholder() {
     Box(
         modifier = Modifier
-            .fillMaxWidth()
-            .height(34.dp)
-            .background(Color(0xFF120D10).copy(alpha = 0.85f)),
+            .size(64.dp)
+            .scale(scale)
+            .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Text(
-            text = "PUBLICIDAD · ANUNCIO BANNER",
-            color = Color(0xFF7A685D),
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 1.2.sp
+        // Sombra 3D inferior estilo Royal Match
+        Box(
+            modifier = Modifier
+                .size(60.dp)
+                .offset(y = 3.dp)
+                .clip(CircleShape)
+                .background(Color(0xFF0B2559).copy(alpha = 0.7f))
         )
+
+        // Botón circular dorado/azul o naranja brillante si está activo
+        Box(
+            modifier = Modifier
+                .size(60.dp)
+                .shadow(6.dp, CircleShape)
+                .clip(CircleShape)
+                .background(
+                    if (isActive) {
+                        Brush.verticalGradient(listOf(Color(0xFFFFF08A), Color(0xFFFFA000)))
+                    } else {
+                        Brush.verticalGradient(listOf(Color(0xFF4292FF), Color(0xFF1557C9), Color(0xFF0A2F7A)))
+                    }
+                )
+                .border(
+                    width = 3.5.dp,
+                    brush = Brush.verticalGradient(
+                        if (isActive) listOf(Color.White, Color(0xFFFFD54F))
+                        else listOf(Color(0xFFFFE97D), Color(0xFFD99518))
+                    ),
+                    shape = CircleShape
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            BoosterCanvasIcon(type = type, size = 36.dp)
+        }
+
+        // Badge rojo redondo de cantidad (exacto Royal Match)
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .size(24.dp)
+                .shadow(3.dp, CircleShape)
+                .clip(CircleShape)
+                .background(if (count > 0) Color(0xFFE52525) else Color(0xFF2DC653))
+                .border(2.dp, Color.White, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = if (count > 0) "$count" else "+",
+                color = Color.White,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Black,
+                lineHeight = 12.sp
+            )
+        }
     }
 }

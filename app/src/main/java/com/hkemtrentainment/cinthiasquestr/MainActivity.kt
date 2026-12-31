@@ -13,6 +13,7 @@ import com.hkemtrentainment.cinthiasquestr.navigation.Screen
 import com.hkemtrentainment.cinthiasquestr.navigation.rememberNavigationState
 import com.hkemtrentainment.cinthiasquestr.navigation.toEntries
 import com.hkemtrentainment.cinthiasquestr.ui.gameboard.GameBoardScreen
+import com.hkemtrentainment.cinthiasquestr.ui.gameboard.GamePiecePowerUp
 import com.hkemtrentainment.cinthiasquestr.ui.mainmenu.MainMenuScreen
 import com.hkemtrentainment.cinthiasquestr.ui.theme.CinthiasQuestTheme
 import com.hkemtrentainment.cinthiasquestr.ui.worldmap.WorldMapScreen
@@ -48,8 +49,14 @@ class MainActivity : ComponentActivity() {
                     )
                 }
                 entry<Screen.GameBoard> { key ->
+                    val parsedBoosters = remember(key.preLevelBoosters) {
+                        key.preLevelBoosters.mapNotNull { name ->
+                            runCatching { GamePiecePowerUp.valueOf(name) }.getOrNull()
+                        }.toSet()
+                    }
                     GameBoardScreen(
                         selectedLevel = key.level,
+                        preLevelBoosters = parsedBoosters,
                         onPauseClick = { navigator.goBack() },
                         onNextLevelClick = { nextLevel ->
                             navigator.goBack()

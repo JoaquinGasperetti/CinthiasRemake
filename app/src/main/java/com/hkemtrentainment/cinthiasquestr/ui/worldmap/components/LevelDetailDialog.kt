@@ -1,65 +1,78 @@
 package com.hkemtrentainment.cinthiasquestr.ui.worldmap.components
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.zIndex
 import com.hkemtrentainment.cinthiasquestr.R
 import com.hkemtrentainment.cinthiasquestr.ads.RewardedAdActionButton
-import com.hkemtrentainment.cinthiasquestr.data.BoardShape
 import com.hkemtrentainment.cinthiasquestr.data.ObjectiveType
 import com.hkemtrentainment.cinthiasquestr.data.PlayerRepository
 import com.hkemtrentainment.cinthiasquestr.data.WorldRepository
-import com.hkemtrentainment.cinthiasquestr.ui.components.ArcadeButtonStyle
-import com.hkemtrentainment.cinthiasquestr.ui.components.BoosterCanvasIcon
-import com.hkemtrentainment.cinthiasquestr.ui.components.ChunkyArcadeButton
-import com.hkemtrentainment.cinthiasquestr.ui.components.ForgedIronPanel
-import com.hkemtrentainment.cinthiasquestr.ui.components.GoldCoinIcon
-import com.hkemtrentainment.cinthiasquestr.ui.components.MedievalPalette
-import com.hkemtrentainment.cinthiasquestr.ui.components.RoyalCrownIcon
-import com.hkemtrentainment.cinthiasquestr.ui.components.RoyalParchmentCard
 import com.hkemtrentainment.cinthiasquestr.ui.components.RoyalStarIcon
-import com.hkemtrentainment.cinthiasquestr.ui.components.StreakFlameIcon
-import com.hkemtrentainment.cinthiasquestr.ui.gameboard.BoosterType
+import com.hkemtrentainment.cinthiasquestr.ui.gameboard.GamePiecePowerUp
+import com.hkemtrentainment.cinthiasquestr.ui.theme.RoyalBlueDeep
+import com.hkemtrentainment.cinthiasquestr.ui.theme.RoyalCream
+import com.hkemtrentainment.cinthiasquestr.ui.theme.RoyalCreamInk
+import com.hkemtrentainment.cinthiasquestr.ui.theme.RoyalEmerald
+import com.hkemtrentainment.cinthiasquestr.ui.theme.RoyalGold
+import com.hkemtrentainment.cinthiasquestr.ui.theme.RoyalGoldBright
+import com.hkemtrentainment.cinthiasquestr.ui.theme.RoyalGoldDeep
 
+/**
+ * Popup Pre-Nivel idéntico al de Royal Match:
+ * - Cabecera azul arqueada con doble filete dorado y "Nivel X" gigante.
+ * - Botón rojo circular "X" sobresaliendo en la esquina superior derecha.
+ * - Tarjeta crema interna con Objetivos, Racha y 3 Pre-Level Boosters seleccionables.
+ * - Botón verde esmeralda gigante 3D "JUGAR".
+ */
 @Composable
 fun LevelDetailDialog(
     levelNumber: Int,
@@ -71,382 +84,436 @@ fun LevelDetailDialog(
     blessingAlreadyClaimed: Boolean = false,
     onRequestBlessingAd: () -> Unit = {},
     onPlayClick: (Int) -> Unit,
+    onPlayWithBoosters: (Int, Set<GamePiecePowerUp>) -> Unit = { lvl, _ -> onPlayClick(lvl) },
     onDismiss: () -> Unit
 ) {
     val levelConfig = WorldRepository.getLevelConfig(levelNumber)
-    val world = WorldRepository.getWorldForLevel(levelNumber)
     val streakStarterCount = PlayerRepository.computeStreakStarterPowerUpsCount(winStreak)
-    val isBossLevel = levelNumber % 5 == 0
-    val isHardLevel = !isBossLevel && (levelNumber % 3 == 0)
+    var selectedBoosters by remember { mutableStateOf(setOf<GamePiecePowerUp>()) }
 
     Dialog(onDismissRequest = onDismiss) {
-        RoyalParchmentCard(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(8.dp),
-            borderColor = MedievalPalette.InkOutline,
-            accentTrimColor = world.primaryColor,
-            contentPadding = PaddingValues(0.dp)
+                .padding(horizontal = 4.dp, vertical = 12.dp),
+            contentAlignment = Alignment.TopCenter
         ) {
-            // Cabecera Heráldica del Nivel con Gradiente del Mundo
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Brush.verticalGradient(listOf(Color(0xFF3385FF), Color(0xFF1D62D6), Color(0xFF0E3A8A))))
-                    .padding(horizontal = 18.dp, vertical = 14.dp)
-            ) {
-                IconButton(
-                    onClick = onDismiss,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .background(Color.Black.copy(alpha = 0.35f), CircleShape)
-                        .size(30.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "Cerrar",
-                        tint = Color.White,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
-
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        if (isBossLevel) {
-                            RoyalCrownIcon(size = 18.dp)
-                        }
-                        Surface(
-                            color = Color.Black.copy(alpha = 0.35f),
-                            shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, MedievalPalette.GoldBright)
-                        ) {
-                            Text(
-                                text = when {
-                                    isBossLevel -> "${world.name.uppercase()} · NIVEL JEFE"
-                                    isHardLevel -> "${world.name.uppercase()} · NIVEL DIFÍCIL"
-                                    else -> world.name.uppercase()
-                                },
-                                color = MedievalPalette.GoldBright,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Black,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    Text(
-                        text = "NIVEL $levelNumber · ${levelConfig.levelTitle.uppercase()}",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Black,
-                        color = Color.White,
-                        fontFamily = FontFamily.Serif,
-                        textAlign = TextAlign.Center
-                    )
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    // Estrellas del Nivel con Emblemas Facetados
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        repeat(3) { index ->
-                            val isEarned = index < starsEarned
-                            val starSize = if (index == 1) 38.dp else 28.dp
-                            RoyalStarIcon(
-                                filled = isEarned,
-                                size = starSize
-                            )
-                        }
-                    }
-                }
-            }
-
+            // Cuerpo principal azul con doble borde dorado
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(9.dp)
+                    .padding(top = 12.dp)
+                    .shadow(16.dp, RoundedCornerShape(30.dp))
+                    .clip(RoundedCornerShape(30.dp))
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color(0xFF1F66E5), Color(0xFF1348B5), RoyalBlueDeep)
+                        )
+                    )
+                    .border(
+                        width = 4.dp,
+                        brush = Brush.verticalGradient(listOf(RoyalGoldBright, RoyalGold, RoyalGoldDeep)),
+                        shape = RoundedCornerShape(30.dp)
+                    ),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Objetivo de Puntos, Límite de Movimientos y Vista Previa de la Forma del Tablero
-                ForgedIronPanel(
-                    modifier = Modifier.fillMaxWidth(),
-                    cornerRadius = 16.dp,
-                    trimColor = MedievalPalette.BrassFrame,
-                    contentPadding = PaddingValues(12.dp)
+                // Cabecera azul arqueada con filete dorado
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(Color(0xFF398BFF), Color(0xFF1958CC))
+                            )
+                        )
+                        .border(
+                            width = 2.dp,
+                            color = RoyalGoldBright,
+                            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+                        )
+                        .padding(vertical = 16.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = "Nivel $levelNumber",
+                            color = Color.White,
+                            fontSize = 32.sp,
+                            fontWeight = FontWeight.Black,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceEvenly,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(
-                                    text = if (levelConfig.objectives.isNotEmpty()) "OBJETIVO (${levelConfig.objectives.size})" else "META REAL",
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = Color(0xFFD7CCC8)
-                                )
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Image(
-                                        painter = painterResource(id = R.drawable.gem_red),
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                    Text(
-                                        text = "${levelConfig.targetScore} pts",
-                                        fontSize = 17.sp,
-                                        fontWeight = FontWeight.Black,
-                                        color = MedievalPalette.GoldBright
-                                    )
-                                }
-                            }
-
-                            Box(
-                                modifier = Modifier
-                                    .width(1.5.dp)
-                                    .height(34.dp)
-                                    .background(MedievalPalette.BrassFrame.copy(alpha = 0.6f))
-                            )
-
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(
-                                    text = "MOVIMIENTOS",
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = Color(0xFFD7CCC8)
-                                )
-                                Text(
-                                    text = "${levelConfig.moves}",
-                                    fontSize = 17.sp,
-                                    fontWeight = FontWeight.Black,
-                                    color = Color.White
+                            repeat(3) { idx ->
+                                RoyalStarIcon(
+                                    filled = idx < starsEarned,
+                                    size = if (idx == 1) 34.dp else 26.dp
                                 )
                             }
                         }
+                    }
+                }
 
-                        // Mini-mapa de la silueta del tablero para este nivel
-                        Row(
+                // Tarjeta crema redondeada interior (exacta Royal Match)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(22.dp),
+                        color = RoyalCream,
+                        border = BorderStroke(3.dp, Color(0xFFE6C98C)),
+                        shadowElevation = 3.dp
+                    ) {
+                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(Color.Black.copy(alpha = 0.35f))
-                                .border(1.dp, MedievalPalette.BrassFrame.copy(alpha = 0.6f), RoundedCornerShape(12.dp))
-                                .padding(horizontal = 12.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                .padding(horizontal = 14.dp, vertical = 14.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            BoardShapePreviewGrid(
-                                shape = levelConfig.boardShape,
-                                primaryColor = world.secondaryColor,
-                                size = 46.dp
-                            )
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "FORMA: ${levelConfig.boardShape.displayName.uppercase()}",
-                                    color = MedievalPalette.GoldBright,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Black
-                                )
-                                Text(
-                                    text = "${levelConfig.boardShape.subtitle} (${levelConfig.boardShape.activeCellCount} casillas · ${levelConfig.activePieceTypes.size} colores)",
-                                    color = Color(0xFFE0D0B8),
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // Vista Previa Visual de la Bendición de Racha (Win Streak Starter Power-Ups)
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    color = Color(0xFFFDF7EC),
-                    shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.5.dp, MedievalPalette.BrassFrame)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(10.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            StreakFlameIcon(size = 16.dp)
-                            Text(
-                                text = if (streakStarterCount > 0) {
-                                    "RACHA x$winStreak ACTIVA: +$streakStarterCount RELIQUIA${if (streakStarterCount > 1) "S" else ""} AL INICIAR"
-                                } else {
-                                    "GANA 2 SEGUIDAS PARA ACTIVAR LA RACHA DE CINTHIA"
-                                },
-                                color = MedievalPalette.ParchmentTextDark,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Black,
-                                textAlign = TextAlign.Center
-                            )
-                        }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceEvenly
-                        ) {
-                            val bonusLabels = listOf(
-                                1 to "Rayo (x2)",
-                                2 to "Bomba (x4)",
-                                3 to "Doble Rayo (x6)"
-                            )
-                            bonusLabels.forEach { (reqRelics, label) ->
-                                val active = streakStarterCount >= reqRelics
-                                Surface(
-                                    color = if (active) Color(0xFF2E7D32) else Color(0xFFE0D0B8),
-                                    shape = RoundedCornerShape(8.dp),
-                                    border = BorderStroke(
-                                        1.dp,
-                                        if (active) MedievalPalette.GoldBright else MedievalPalette.BrassFrame
-                                    )
-                                ) {
+                            // Fila de Objetivo y Movimientos
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(Color(0xFFF3E4C2))
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceEvenly
+                            ) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text(
-                                        text = if (active) "✓ $label" else label,
-                                        color = if (active) Color.White else MedievalPalette.ParchmentTextMuted,
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.Black,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                        text = "OBJETIVO",
+                                        color = RoyalBlueDeep,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Black
+                                    )
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        levelConfig.objectives.take(3).forEach { obj ->
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                            ) {
+                                                when (obj.type) {
+                                                    ObjectiveType.GEM -> obj.pieceType?.drawableResId?.let { res ->
+                                                        Image(painterResource(res), null, Modifier.size(26.dp))
+                                                    }
+                                                    ObjectiveType.GRASS -> Canvas(Modifier.size(24.dp)) {
+                                                        drawRoundRect(Color(0xFF43A047), cornerRadius = CornerRadius(6f, 6f))
+                                                        drawRoundRect(Color(0xFF1B5E20), cornerRadius = CornerRadius(6f, 6f), style = Stroke(2.5f))
+                                                    }
+                                                    ObjectiveType.BOX -> Canvas(Modifier.size(24.dp)) {
+                                                        drawRoundRect(Color(0xFFC68642), cornerRadius = CornerRadius(6f, 6f))
+                                                        drawRoundRect(Color(0xFF4E2A0C), cornerRadius = CornerRadius(6f, 6f), style = Stroke(2.5f))
+                                                    }
+                                                }
+                                                Text(
+                                                    text = "${obj.targetCount}",
+                                                    color = RoyalCreamInk,
+                                                    fontSize = 15.sp,
+                                                    fontWeight = FontWeight.Black
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+
+                                Box(
+                                    modifier = Modifier
+                                        .size(width = 2.dp, height = 34.dp)
+                                        .background(Color(0xFFD5B77E))
+                                )
+
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(
+                                        text = "MOVS",
+                                        color = RoyalBlueDeep,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Black
+                                    )
+                                    Text(
+                                        text = "${levelConfig.moves}",
+                                        color = RoyalBlueDeep,
+                                        fontSize = 22.sp,
+                                        fontWeight = FontWeight.Black
                                     )
                                 }
                             }
+
+                            // Barra de Racha (equivalente a Butler's Gift en Royal Match)
+                            if (winStreak > 0) {
+                                val fill = (streakStarterCount / 3f).coerceIn(0.15f, 1f)
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(Color(0xFFE7F0FF))
+                                        .border(1.5.dp, Color(0xFF8AB4F8), RoundedCornerShape(14.dp))
+                                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(
+                                        text = "Racha x$winStreak",
+                                        color = RoyalBlueDeep,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Black
+                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(12.dp)
+                                            .clip(CircleShape)
+                                            .background(Color(0xFFCBD9F5))
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth(fill)
+                                                .height(12.dp)
+                                                .clip(CircleShape)
+                                                .background(
+                                                    Brush.horizontalGradient(listOf(Color(0xFF56E378), RoyalEmerald))
+                                                )
+                                        )
+                                    }
+                                    Text(
+                                        text = "$streakStarterCount/3",
+                                        color = RoyalBlueDeep,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Black
+                                    )
+                                }
+                            }
+
+                            Text(
+                                text = "Elegir potenciadores:",
+                                color = Color(0xFF1A438A),
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Black
+                            )
+
+                            // 3 BIG Chunky Royal Match Pre-Level Boosters (Cohete, TNT, Bola de Luz)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceEvenly,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RoyalPreLevelBoosterSlot(
+                                    label = "Cohete",
+                                    drawableRes = R.drawable.line_blaster_blue,
+                                    count = hammerCount.coerceAtLeast(1),
+                                    isSelected = GamePiecePowerUp.ROCKET_H in selectedBoosters,
+                                    onClick = {
+                                        selectedBoosters = if (GamePiecePowerUp.ROCKET_H in selectedBoosters) {
+                                            selectedBoosters - GamePiecePowerUp.ROCKET_H
+                                        } else {
+                                            selectedBoosters + GamePiecePowerUp.ROCKET_H
+                                        }
+                                    }
+                                )
+                                RoyalPreLevelBoosterSlot(
+                                    label = "TNT",
+                                    drawableRes = R.drawable.bomb_red,
+                                    count = dynamiteCount.coerceAtLeast(1),
+                                    isSelected = GamePiecePowerUp.EXPLOSIVE_BOMB in selectedBoosters,
+                                    onClick = {
+                                        selectedBoosters = if (GamePiecePowerUp.EXPLOSIVE_BOMB in selectedBoosters) {
+                                            selectedBoosters - GamePiecePowerUp.EXPLOSIVE_BOMB
+                                        } else {
+                                            selectedBoosters + GamePiecePowerUp.EXPLOSIVE_BOMB
+                                        }
+                                    }
+                                )
+                                RoyalPreLevelBoosterSlot(
+                                    label = "Bola",
+                                    drawableRes = R.drawable.color_bomb,
+                                    count = shuffleCount.coerceAtLeast(1),
+                                    isSelected = GamePiecePowerUp.COLOR_BOMB in selectedBoosters,
+                                    onClick = {
+                                        selectedBoosters = if (GamePiecePowerUp.COLOR_BOMB in selectedBoosters) {
+                                            selectedBoosters - GamePiecePowerUp.COLOR_BOMB
+                                        } else {
+                                            selectedBoosters + GamePiecePowerUp.COLOR_BOMB
+                                        }
+                                    }
+                                )
+                            }
                         }
                     }
-                }
 
-                // Arsenal de Boosters Disponibles para la Partida
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    PreLevelBoosterBadge(type = BoosterType.HAMMER, count = hammerCount)
-                    PreLevelBoosterBadge(type = BoosterType.DYNAMITE, count = dynamiteCount)
-                    PreLevelBoosterBadge(type = BoosterType.SHUFFLE, count = shuffleCount)
-                }
+                    // BOTÓN GIGANTE VERDE 3D "JUGAR" (idéntico al Play de Royal Match)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp)
+                            .height(66.dp)
+                            .clickable { onPlayWithBoosters(levelNumber, selectedBoosters) },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        // Labio inferior oscuro 3D
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(60.dp)
+                                .offset(y = 5.dp)
+                                .clip(RoundedCornerShape(22.dp))
+                                .background(Color(0xFF0E6826))
+                        )
+                        // Cuerpo verde brillante con brillo superior
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(60.dp)
+                                .shadow(6.dp, RoundedCornerShape(22.dp))
+                                .clip(RoundedCornerShape(22.dp))
+                                .background(
+                                    Brush.verticalGradient(
+                                        listOf(Color(0xFF7AF24C), Color(0xFF39C926), Color(0xFF1F9A1A))
+                                    )
+                                )
+                                .border(2.5.dp, Color(0xFFC8FF9E), RoundedCornerShape(22.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "JUGAR",
+                                color = Color.White,
+                                fontSize = 28.sp,
+                                fontWeight = FontWeight.Black,
+                                letterSpacing = 1.sp
+                            )
+                        }
+                    }
 
-                // Botón de Anuncio Bonificado claramente diferenciado del contenido del juego
-                if (!blessingAlreadyClaimed) {
-                    RewardedAdActionButton(
-                        rewardText = "Ver anuncio · +60 monedas extra",
-                        subtitle = "Publicidad externa opcional antes de iniciar el nivel",
-                        onClick = onRequestBlessingAd
-                    )
+                    // Anuncio recompensado compatible con Play Store Familias
+                    if (!blessingAlreadyClaimed) {
+                        RewardedAdActionButton(
+                            rewardText = "Obtener monedas gratis antes de jugar",
+                            onClick = onRequestBlessingAd,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
                 }
+            }
 
-                // Botón Táctil 3D para Iniciar la Batalla
-                ChunkyArcadeButton(
-                    onClick = {
-                        onDismiss()
-                        onPlayClick(levelNumber)
-                    },
-                    style = if (isBossLevel) ArcadeButtonStyle.CRIMSON_ALERT else ArcadeButtonStyle.EMERALD_PLAY,
-                    cornerRadius = 18.dp,
-                    lipHeight = 6.dp,
-                    contentPadding = PaddingValues(vertical = 12.dp, horizontal = 20.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.PlayArrow,
-                        contentDescription = null,
-                        modifier = Modifier.size(26.dp)
+            // Botón rojo circular "X" sobresaliendo arriba a la derecha (exacto Royal Match)
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = 4.dp, y = 0.dp)
+                    .zIndex(10f)
+                    .size(44.dp)
+                    .shadow(6.dp, CircleShape)
+                    .clip(CircleShape)
+                    .background(
+                        Brush.verticalGradient(listOf(Color(0xFFFF6A6A), Color(0xFFE02020), Color(0xFF9C0E0E)))
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = if (isBossLevel) "¡DESAFIAR AL JEFE!" else "¡A LA BATALLA!",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Black,
-                        fontFamily = FontFamily.Serif
-                    )
-                }
+                    .border(3.dp, Color.White, CircleShape)
+                    .clickable(onClick = onDismiss),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = "Cerrar",
+                    tint = Color.White,
+                    modifier = Modifier.size(26.dp)
+                )
             }
         }
     }
 }
 
 @Composable
-fun BoardShapePreviewGrid(
-    shape: BoardShape,
-    primaryColor: Color,
-    size: Dp = 46.dp,
-    modifier: Modifier = Modifier
+private fun RoyalPreLevelBoosterSlot(
+    label: String,
+    drawableRes: Int,
+    count: Int,
+    isSelected: Boolean,
+    onClick: () -> Unit
 ) {
+    val scale by animateFloatAsState(
+        targetValue = if (isSelected) 1.09f else 1.0f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy),
+        label = "preBoosterScale"
+    )
+
     Box(
-        modifier = modifier
-            .size(size)
-            .clip(RoundedCornerShape(8.dp))
-            .background(Color(0xFF1A1215))
-            .border(1.5.dp, MedievalPalette.GoldMid, RoundedCornerShape(8.dp))
-            .padding(4.dp)
+        modifier = Modifier
+            .size(78.dp)
+            .scale(scale)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
     ) {
-        Canvas(modifier = Modifier.fillMaxWidth().height(size - 8.dp)) {
-            val cellW = this.size.width / 8f
-            val cellH = this.size.height / 8f
-            val pad = cellW * 0.10f
-            for (r in 0 until 8) {
-                for (c in 0 until 8) {
-                    val active = shape.isCellActive(r, c)
-                    drawRoundRect(
-                        color = if (active) primaryColor else Color.White.copy(alpha = 0.06f),
-                        topLeft = Offset(c * cellW + pad, r * cellH + pad),
-                        size = Size(cellW - pad * 2f, cellH - pad * 2f),
-                        cornerRadius = CornerRadius(2f, 2f)
+        // Sombra 3D
+        Box(
+            modifier = Modifier
+                .size(70.dp)
+                .offset(y = 4.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(Color(0xFFB56E05))
+        )
+        // Tarjeta cuadrada dorada-naranja redondeada
+        Box(
+            modifier = Modifier
+                .size(70.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(
+                    Brush.verticalGradient(
+                        if (isSelected) listOf(Color(0xFF8CFF66), Color(0xFF28B838))
+                        else listOf(Color(0xFFFFEC85), Color(0xFFF6A623))
                     )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PreLevelBoosterBadge(
-    type: BoosterType,
-    count: Int
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp)
-    ) {
-        Surface(
-            color = MedievalPalette.IronDark,
-            shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.5.dp, MedievalPalette.GoldMid),
-            modifier = Modifier.size(44.dp)
+                )
+                .border(
+                    width = 3.dp,
+                    color = if (isSelected) Color.White else Color(0xFFFFF6C2),
+                    shape = RoundedCornerShape(18.dp)
+                ),
+            contentAlignment = Alignment.Center
         ) {
-            BoosterCanvasIcon(
-                type = type,
-                size = 24.dp,
-                modifier = Modifier.padding(8.dp)
+            Image(
+                painter = painterResource(id = drawableRes),
+                contentDescription = label,
+                modifier = Modifier.size(48.dp)
             )
         }
-        Text(
-            text = "${type.displayName} x$count",
-            fontSize = 14.sp,
-            fontWeight = FontWeight.ExtraBold,
-            color = MedievalPalette.ParchmentTextDark
-        )
+
+        // Badge circular abajo a la derecha (check verde si está seleccionado, contador rojo si no)
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .size(26.dp)
+                .shadow(3.dp, CircleShape)
+                .clip(CircleShape)
+                .background(if (isSelected) RoyalEmerald else Color(0xFFE52525))
+                .border(2.dp, Color.White, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            if (isSelected) {
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = "Seleccionado",
+                    tint = Color.White,
+                    modifier = Modifier.size(16.dp)
+                )
+            } else {
+                Text(
+                    text = "$count",
+                    color = Color.White,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Black,
+                    lineHeight = 13.sp
+                )
+            }
+        }
     }
 }
