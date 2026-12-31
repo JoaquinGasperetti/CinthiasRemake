@@ -292,7 +292,7 @@ fun WorldMapScreen(
                 painter = painterResource(id = selectedWorldBgRes),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                alpha = 0.78f,
+                alpha = 1.0f,
                 modifier = Modifier.fillMaxSize()
             )
 
@@ -302,9 +302,9 @@ fun WorldMapScreen(
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(
-                                Color(0xFF29204D).copy(alpha = 0.78f),
-                                Color(0xFF20556A).copy(alpha = 0.65f),
-                                Color(0xFF272044).copy(alpha = 0.88f)
+                                Color(0xFF0E2A66).copy(alpha = 0.34f),
+                                Color(0xFF103A80).copy(alpha = 0.14f),
+                                Color(0xFF0A1D47).copy(alpha = 0.38f)
                             )
                         )
                     )
@@ -489,8 +489,8 @@ fun WorldTabsRow(
             val worldStars = (world.startLevel..world.endLevel).sumOf { levelStars[it] ?: 0 }
 
             Surface(
-                color = if (isSelected) Color(0xFF514B78) else MedievalPalette.IronDark,
-                shape = RoundedCornerShape(14.dp),
+                color = if (isSelected) Color(0xFF2B7BFF) else Color(0xFF11357E),
+                shape = RoundedCornerShape(20.dp),
                 border = BorderStroke(
                     width = if (isSelected) 2.dp else 1.dp,
                     color = if (isSelected) MedievalPalette.GoldBright else MedievalPalette.BrassFrame
@@ -570,7 +570,7 @@ fun WorldBannerHeader(
                 ) {
                     Surface(
                         color = Color.Black.copy(alpha = 0.35f),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(20.dp),
                         border = BorderStroke(1.5.dp, MedievalPalette.GoldBright),
                         modifier = Modifier.size(48.dp)
                     ) {
@@ -731,7 +731,7 @@ fun LevelNodeItem(
         if (isCurrent) {
             Surface(
                 color = MedievalPalette.IronDark,
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(20.dp),
                 border = BorderStroke(2.dp, MedievalPalette.GoldBright),
                 modifier = Modifier
                     .offset(y = (-6).dp)

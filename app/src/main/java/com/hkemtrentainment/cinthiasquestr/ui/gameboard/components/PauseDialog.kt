@@ -1,6 +1,7 @@
 package com.hkemtrentainment.cinthiasquestr.ui.gameboard.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -28,6 +29,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -35,6 +38,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.hkemtrentainment.cinthiasquestr.R
 import com.hkemtrentainment.cinthiasquestr.ui.components.ArcadeButtonStyle
 import com.hkemtrentainment.cinthiasquestr.ui.components.ChunkyArcadeButton
 import com.hkemtrentainment.cinthiasquestr.ui.components.ForgedIronPanel
@@ -72,9 +76,9 @@ fun PauseDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    RoyalCrownIcon(size = 24.dp)
+                    Image(painter = painterResource(id = R.drawable.ic_royal_settings), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.size(34.dp))
                     Text(
-                        text = "GUARDIA EN PAUSA",
+                        text = "PAUSA",
                         fontFamily = FontFamily.Serif,
                         fontWeight = FontWeight.Black,
                         fontSize = 20.sp,

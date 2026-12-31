@@ -1248,11 +1248,11 @@ fun BoosterBar(
                 .clickable(onClick = onSettingsClick),
             contentAlignment = Alignment.Center
         ) {
-            Icon(
-                imageVector = Icons.Default.Settings,
+            Image(
+                painter = painterResource(id = R.drawable.ic_royal_settings),
                 contentDescription = "Ajustes",
-                tint = Color.White,
-                modifier = Modifier.size(32.dp)
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(38.dp)
             )
         }
     }

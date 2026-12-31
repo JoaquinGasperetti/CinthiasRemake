@@ -121,34 +121,39 @@ enum class ArcadeButtonStyle(
     val borderColor: Color = MedievalPalette.InkOutline
 ) {
     EMERALD_PLAY(
-        topColor = Color(0xFF16834D),
-        bottomColor = Color(0xFF096239),
-        lipColor = Color(0xFF0D4A1D),
-        contentColor = Color.White
+        topColor = Color(0xFF7AF263),
+        bottomColor = Color(0xFF27B837),
+        lipColor = Color(0xFF0F6B1E),
+        contentColor = Color.White,
+        borderColor = Color(0xFFFFF1A8)
     ),
     ROYAL_GOLD(
-        topColor = Color(0xFFFFD54F),
-        bottomColor = Color(0xFFF59E0B),
-        lipColor = Color(0xFF8C4A00),
-        contentColor = Color(0xFF2B180A)
+        topColor = Color(0xFFFFEC7A),
+        bottomColor = Color(0xFFF2A10D),
+        lipColor = Color(0xFF9C5900),
+        contentColor = Color(0xFF422200),
+        borderColor = Color(0xFFFFF8CC)
     ),
     CRIMSON_ALERT(
-        topColor = Color(0xFFFF6659),
-        bottomColor = Color(0xFFC62828),
-        lipColor = Color(0xFF630E0E),
-        contentColor = Color.White
+        topColor = Color(0xFFFF6E6E),
+        bottomColor = Color(0xFFD92626),
+        lipColor = Color(0xFF801111),
+        contentColor = Color.White,
+        borderColor = Color(0xFFFFD1D1)
     ),
     IRON_SLATE(
-        topColor = Color(0xFF52444D),
-        bottomColor = Color(0xFF332930),
-        lipColor = Color(0xFF171115),
-        contentColor = Color(0xFFF6EAD4)
+        topColor = Color(0xFF4292FF),
+        bottomColor = Color(0xFF1656C9),
+        lipColor = Color(0xFF0A2E75),
+        contentColor = Color.White,
+        borderColor = Color(0xFFFFE58A)
     ),
     COBALT_MAGIC(
-        topColor = Color(0xFF087EAB),
-        bottomColor = Color(0xFF075C92),
-        lipColor = Color(0xFF003B63),
-        contentColor = Color.White
+        topColor = Color(0xFF5CC8FF),
+        bottomColor = Color(0xFF1B74E8),
+        lipColor = Color(0xFF0B3F8F),
+        contentColor = Color.White,
+        borderColor = Color(0xFFCDEEFF)
     )
 }
 
@@ -162,7 +167,7 @@ fun ChunkyArcadeButton(
     modifier: Modifier = Modifier,
     style: ArcadeButtonStyle = ArcadeButtonStyle.ROYAL_GOLD,
     enabled: Boolean = true,
-    cornerRadius: Dp = 16.dp,
+    cornerRadius: Dp = 22.dp,
     lipHeight: Dp = 5.dp,
     badgeCount: Int = 0,
     contentPadding: PaddingValues = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
@@ -265,7 +270,7 @@ fun ChunkyArcadeButton(
 @Composable
 fun RoyalParchmentCard(
     modifier: Modifier = Modifier,
-    cornerRadius: Dp = 20.dp,
+    cornerRadius: Dp = 26.dp,
     borderColor: Color = MedievalPalette.InkOutline,
     accentTrimColor: Color = MedievalPalette.BrassFrame,
     contentPadding: PaddingValues = PaddingValues(16.dp),
@@ -334,7 +339,7 @@ fun RoyalParchmentCard(
 @Composable
 fun ForgedIronPanel(
     modifier: Modifier = Modifier,
-    cornerRadius: Dp = 18.dp,
+    cornerRadius: Dp = 24.dp,
     trimColor: Color = MedievalPalette.BrassFrame,
     contentPadding: PaddingValues = PaddingValues(14.dp),
     content: @Composable BoxScope.() -> Unit

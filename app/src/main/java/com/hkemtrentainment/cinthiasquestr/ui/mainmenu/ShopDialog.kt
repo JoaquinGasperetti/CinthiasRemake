@@ -91,14 +91,14 @@ fun ShopDialog(
                         modifier = Modifier.size(44.dp)
                     ) {
                         Image(
-                            painter = painterResource(id = R.drawable.cinthia_idle_01),
+                            painter = painterResource(id = R.drawable.ic_royal_shop),
                             contentDescription = "Cinthia",
                             modifier = Modifier.padding(4.dp)
                         )
                     }
                     Column {
                         Text(
-                            text = "ARMERÍA REAL",
+                            text = "TIENDA REAL",
                             fontFamily = FontFamily.Serif,
                             fontWeight = FontWeight.Black,
                             fontSize = 18.sp,
