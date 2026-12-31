@@ -47,12 +47,14 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.zIndex
 import com.hkemtrentainment.cinthiasquestr.R
 import com.hkemtrentainment.cinthiasquestr.ads.RewardedAdActionButton
+import com.hkemtrentainment.cinthiasquestr.data.BoardShape
 import com.hkemtrentainment.cinthiasquestr.data.ObjectiveType
 import com.hkemtrentainment.cinthiasquestr.data.PlayerRepository
 import com.hkemtrentainment.cinthiasquestr.data.WorldRepository
@@ -513,6 +515,42 @@ private fun RoyalPreLevelBoosterSlot(
                     fontWeight = FontWeight.Black,
                     lineHeight = 13.sp
                 )
+            }
+        }
+    }
+}
+
+@Composable
+fun BoardShapePreviewGrid(
+    shape: BoardShape,
+    primaryColor: Color,
+    size: Dp = 44.dp
+) {
+    Canvas(modifier = Modifier.size(size)) {
+        val gap = 1.dp.toPx()
+        val cellW = (this.size.width - gap * 7f) / 8f
+        val cellH = (this.size.height - gap * 7f) / 8f
+        val corner = CornerRadius(1.5.dp.toPx(), 1.5.dp.toPx())
+        for (r in 0 until 8) {
+            for (c in 0 until 8) {
+                if (shape.isCellActive(r, c)) {
+                    val x = c * (cellW + gap)
+                    val y = r * (cellH + gap)
+                    val isLight = (r + c) % 2 == 0
+                    drawRoundRect(
+                        color = if (isLight) primaryColor else primaryColor.copy(alpha = 0.72f),
+                        topLeft = Offset(x, y),
+                        size = Size(cellW, cellH),
+                        cornerRadius = corner
+                    )
+                    drawRoundRect(
+                        color = Color.White.copy(alpha = 0.25f),
+                        topLeft = Offset(x, y),
+                        size = Size(cellW, cellH),
+                        cornerRadius = corner,
+                        style = Stroke(width = 0.5.dp.toPx())
+                    )
+                }
             }
         }
     }

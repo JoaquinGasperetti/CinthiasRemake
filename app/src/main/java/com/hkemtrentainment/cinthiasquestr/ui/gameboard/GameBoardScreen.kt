@@ -405,8 +405,6 @@ fun GameBoardScreen(
             val bottomBarTopHeight = totalHeight - innerPadding.calculateBottomPadding()
 
             Box(modifier = Modifier.fillMaxSize()) {
-                var characterRowHeightPx by remember { mutableIntStateOf(0) }
-                val characterRowHeight = with(LocalDensity.current) { characterRowHeightPx.toDp() }
                 val boardPadding = 6.dp
                 val maxBoardWidth = totalWidth - boardPadding * 2
                 val maxBoardHeight = totalHeight * 0.72f
@@ -433,6 +431,27 @@ fun GameBoardScreen(
                     }
                 } else null
                 /* Cinthia ahora vive dentro del arco dorado del HUD superior (estilo Royal Match) */
+                var activeDragCell by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+                var dragOffsetX by remember { mutableFloatStateOf(0f) }
+                var dragOffsetY by remember { mutableFloatStateOf(0f) }
+                var isHorizontalDrag by remember { mutableStateOf<Boolean?>(null) }
+
+                val animatedDragX by animateFloatAsState(
+                    targetValue = dragOffsetX,
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioNoBouncy,
+                        stiffness = Spring.StiffnessHigh
+                    ),
+                    label = "dragX"
+                )
+                val animatedDragY by animateFloatAsState(
+                    targetValue = dragOffsetY,
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioNoBouncy,
+                        stiffness = Spring.StiffnessHigh
+                    ),
+                    label = "dragY"
+                )
                 Box(
                     modifier = Modifier
                         .size(boardSize)
