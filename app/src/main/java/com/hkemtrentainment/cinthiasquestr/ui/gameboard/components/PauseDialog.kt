@@ -38,12 +38,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.hkemtrentainment.cinthiasquestr.R
 import com.hkemtrentainment.cinthiasquestr.ui.components.ArcadeButtonStyle
 import com.hkemtrentainment.cinthiasquestr.ui.components.ChunkyArcadeButton
 import com.hkemtrentainment.cinthiasquestr.ui.components.ForgedIronPanel
 import com.hkemtrentainment.cinthiasquestr.ui.components.MedievalPalette
 import com.hkemtrentainment.cinthiasquestr.ui.components.RoyalCrownIcon
+import com.hkemtrentainment.cinthiasquestr.ui.components.RoyalDialogChrome
 import com.hkemtrentainment.cinthiasquestr.ui.components.RoyalParchmentCard
 import com.hkemtrentainment.cinthiasquestr.ui.theme.CinthiasQuestTheme
 
@@ -60,31 +62,22 @@ fun PauseDialog(
     onResumeClick: () -> Unit,
     onQuitClick: () -> Unit
 ) {
-    Dialog(onDismissRequest = onResumeClick) {
-        RoyalParchmentCard(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(10.dp),
-            contentPadding = PaddingValues(20.dp)
+    Dialog(
+        onDismissRequest = onResumeClick,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        RoyalDialogChrome(
+            title = "PAUSA",
+            iconRes = R.drawable.ic_royal_settings,
+            onDismiss = onResumeClick
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Image(painter = painterResource(id = R.drawable.ic_royal_settings), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.size(34.dp))
-                    Text(
-                        text = "PAUSA",
-                        fontFamily = FontFamily.Serif,
-                        fontWeight = FontWeight.Black,
-                        fontSize = 20.sp,
-                        color = MedievalPalette.ParchmentTextDark
-                    )
-                }
 
                 // Panel diegético de ajustes de combate y accesibilidad
                 ForgedIronPanel(

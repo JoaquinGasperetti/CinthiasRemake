@@ -36,6 +36,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -53,6 +56,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -68,6 +74,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import com.hkemtrentainment.cinthiasquestr.R
 import com.hkemtrentainment.cinthiasquestr.ui.gameboard.BoosterType
 import kotlin.math.PI
@@ -950,4 +957,146 @@ private fun DrawScope.drawRoyalCannon() {
     }
     drawPath(botTip, Color(0xFF40C4FF))
     drawPath(botTip, Color(0xFF0B2559), style = Stroke(width = w * 0.05f, join = StrokeJoin.Round))
+}
+
+/**
+ * Marco maestro idéntico al diseño de la Tienda Real (ShopDialog):
+ * cuerpo crema/oro biselado (30.dp), cabecera azul zafiro brillante,
+ * medallón 3D circular sobresaliendo arriba y botón rojo "X" opcional.
+ */
+@Composable
+fun RoyalDialogChrome(
+    title: String,
+    iconRes: Int,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    headerTopColor: Color = Color(0xFF3E8CFF),
+    headerMidColor: Color = Color(0xFF1A57CC),
+    headerBottomColor: Color = Color(0xFF0F3585),
+    onDismiss: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 14.dp),
+        contentAlignment = Alignment.TopCenter
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 34.dp)
+                .shadow(16.dp, RoundedCornerShape(30.dp))
+                .clip(RoundedCornerShape(30.dp))
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color(0xFFFFFCF2), Color(0xFFFFF1CE), Color(0xFFF6DEB0))
+                    )
+                )
+                .border(
+                    width = 4.dp,
+                    brush = Brush.verticalGradient(
+                        listOf(Color(0xFFFFF0A0), Color(0xFFE09B12), Color(0xFFA86600))
+                    ),
+                    shape = RoundedCornerShape(30.dp)
+                )
+                .padding(bottom = 14.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(headerTopColor, headerMidColor, headerBottomColor)
+                        )
+                    )
+                    .padding(top = 40.dp, bottom = 12.dp, start = 16.dp, end = 16.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
+                    Text(
+                        text = title,
+                        color = Color(0xFFFFEC8C),
+                        fontFamily = FontFamily.Serif,
+                        fontWeight = FontWeight.Black,
+                        fontSize = 23.sp,
+                        letterSpacing = 1.sp,
+                        textAlign = TextAlign.Center,
+                        style = TextStyle(
+                            shadow = Shadow(
+                                color = Color(0xFF081F54),
+                                offset = Offset(0f, 3f),
+                                blurRadius = 3f
+                            )
+                        )
+                    )
+                    if (!subtitle.isNullOrBlank()) {
+                        Text(
+                            text = subtitle,
+                            color = Color(0xFFE6F0FF),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
+            }
+            content()
+        }
+
+        // Medallón circular 3D sobresaliendo arriba al centro
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .zIndex(3f)
+                .size(72.dp)
+                .shadow(10.dp, CircleShape)
+                .clip(CircleShape)
+                .background(
+                    Brush.verticalGradient(listOf(Color(0xFF4FA2FF), Color(0xFF1344A8)))
+                )
+                .border(
+                    width = 3.5.dp,
+                    brush = Brush.verticalGradient(listOf(Color(0xFFFFF4B8), Color(0xFFD68E10))),
+                    shape = CircleShape
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                painter = painterResource(id = iconRes),
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(52.dp)
+            )
+        }
+
+        // Botón rojo redondo "X" en la esquina superior derecha
+        if (onDismiss != null) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = 2.dp, y = 22.dp)
+                    .zIndex(4f)
+                    .size(40.dp)
+                    .shadow(6.dp, CircleShape)
+                    .clip(CircleShape)
+                    .background(
+                        Brush.verticalGradient(listOf(Color(0xFFFF6B6B), Color(0xFFD41E1E)))
+                    )
+                    .border(2.5.dp, Color.White, CircleShape)
+                    .clickable(onClick = onDismiss),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = "Cerrar",
+                    tint = Color.White,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+        }
+    }
 }

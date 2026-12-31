@@ -89,6 +89,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hkemtrentainment.cinthiasquestr.CinthiasQuestApp
 import com.hkemtrentainment.cinthiasquestr.R
@@ -101,6 +102,7 @@ import com.hkemtrentainment.cinthiasquestr.data.PlayerData
 import com.hkemtrentainment.cinthiasquestr.data.PlayerRepository
 import com.hkemtrentainment.cinthiasquestr.data.WorldRepository
 import com.hkemtrentainment.cinthiasquestr.ui.components.ArcadeButtonStyle
+import com.hkemtrentainment.cinthiasquestr.ui.components.RoyalDialogChrome
 import com.hkemtrentainment.cinthiasquestr.ui.components.BoosterCanvasIcon
 import com.hkemtrentainment.cinthiasquestr.ui.components.ChunkyArcadeButton
 import com.hkemtrentainment.cinthiasquestr.ui.components.ForgedIronPanel
@@ -1122,48 +1124,21 @@ private fun DailyStreakCalendarModal(
     val activeDay = playerData.dailyLoginStreak.coerceIn(1, 7)
     val todayReward = PlayerRepository.computeDailyStreakReward(activeDay)
 
-    Dialog(onDismissRequest = onDismiss) {
-        RoyalParchmentCard(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(6.dp),
-            contentPadding = PaddingValues(18.dp)
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        RoyalDialogChrome(
+            title = "TRIBUTO REAL",
+            subtitle = "Entra cada día para multiplicar tu tesoro",
+            iconRes = R.drawable.ic_royal_chest,
+            onDismiss = onDismiss
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    TreasureChestIcon(isOpen = playerData.canClaimDailyReward, isRoyalGold = true, size = 28.dp)
-                    Column {
-                        Text(
-                            text = "TRIBUTO REAL DE 7 DÍAS",
-                            color = MedievalPalette.ParchmentTextDark,
-                            fontWeight = FontWeight.Black,
-                            fontSize = 16.sp
-                        )
-                        Text(
-                            text = "Entra cada día para multiplicar tu tesoro",
-                            color = MedievalPalette.ParchmentTextMuted,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                }
-                IconButton(onClick = onDismiss, modifier = Modifier.size(30.dp)) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "Cerrar",
-                        tint = MedievalPalette.ParchmentTextDark
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
 
             // Días 1 a 6 en cuadrícula 3x2
             for (rowIdx in 0..1) {
@@ -1295,6 +1270,7 @@ private fun DailyStreakCalendarModal(
                 subtitle = "Publicidad externa opcional para recibir oro adicional",
                 onClick = onWatchBonusAd
             )
+            }
         }
     }
 }
@@ -1309,48 +1285,21 @@ private fun DailyQuestsScrollModal(
     onWatchBonusAd: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    Dialog(onDismissRequest = onDismiss) {
-        RoyalParchmentCard(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(6.dp),
-            contentPadding = PaddingValues(18.dp)
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        RoyalDialogChrome(
+            title = "ENCARGOS",
+            subtitle = "${quests.count { it.isClaimed }}/${quests.size} completados hoy",
+            iconRes = R.drawable.ic_royal_scroll,
+            onDismiss = onDismiss
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    QuestScrollIcon(size = 28.dp)
-                    Column {
-                        Text(
-                            text = "ENCARGOS DE LA CORONA",
-                            color = MedievalPalette.ParchmentTextDark,
-                            fontWeight = FontWeight.Black,
-                            fontSize = 16.sp
-                        )
-                        Text(
-                            text = "${quests.count { it.isClaimed }}/${quests.size} completados hoy",
-                            color = MedievalPalette.ParchmentTextMuted,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-                IconButton(onClick = onDismiss, modifier = Modifier.size(30.dp)) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "Cerrar",
-                        tint = MedievalPalette.ParchmentTextDark
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
 
             if (bannerMessage != null) {
                 Surface(
@@ -1515,6 +1464,7 @@ private fun DailyQuestsScrollModal(
                 subtitle = "Publicidad externa opcional para recibir oro adicional",
                 onClick = onWatchBonusAd
             )
+            }
         }
     }
 }
@@ -1528,48 +1478,24 @@ private fun StreakBlessingModal(
 ) {
     val activeTier = winStreak.coerceIn(0, 3)
 
-    Dialog(onDismissRequest = onDismiss) {
-        RoyalParchmentCard(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(6.dp),
-            contentPadding = PaddingValues(18.dp)
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        RoyalDialogChrome(
+            title = "GUARDIA REAL",
+            subtitle = "Racha actual: x$winStreak · Récord: x$bestWinStreak",
+            iconRes = R.drawable.ic_royal_flame,
+            headerTopColor = Color(0xFFFF8F26),
+            headerMidColor = Color(0xFFD94A14),
+            headerBottomColor = Color(0xFF8C2508),
+            onDismiss = onDismiss
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    StreakFlameIcon(size = 28.dp)
-                    Column {
-                        Text(
-                            text = "GUARDIA REAL DE CINTHIA",
-                            color = MedievalPalette.ParchmentTextDark,
-                            fontWeight = FontWeight.Black,
-                            fontSize = 16.sp
-                        )
-                        Text(
-                            text = "Racha actual: x$winStreak · Récord: x$bestWinStreak",
-                            color = MedievalPalette.ParchmentTextMuted,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-                IconButton(onClick = onDismiss, modifier = Modifier.size(30.dp)) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "Cerrar",
-                        tint = MedievalPalette.ParchmentTextDark
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
 
             Text(
                 text = "Gana niveles consecutivos sin rendirte para empezar cada partida con reliquias explosivas colocadas gratis en el tablero:",
@@ -1647,6 +1573,7 @@ private fun StreakBlessingModal(
                     fontWeight = FontWeight.Black,
                     fontSize = 14.sp
                 )
+            }
             }
         }
     }

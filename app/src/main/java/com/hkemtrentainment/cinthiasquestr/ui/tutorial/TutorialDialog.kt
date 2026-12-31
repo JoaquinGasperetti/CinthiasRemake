@@ -55,6 +55,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.hkemtrentainment.cinthiasquestr.R
 import com.hkemtrentainment.cinthiasquestr.data.BoardShape
 import com.hkemtrentainment.cinthiasquestr.ui.components.ArcadeButtonStyle
+import com.hkemtrentainment.cinthiasquestr.ui.components.RoyalDialogChrome
 import com.hkemtrentainment.cinthiasquestr.ui.components.BoosterCanvasIcon
 import com.hkemtrentainment.cinthiasquestr.ui.components.ChunkyArcadeButton
 import com.hkemtrentainment.cinthiasquestr.ui.components.ForgedIronPanel
@@ -143,75 +144,12 @@ fun TutorialDialog(
         onDismissRequest = onCompleteOrDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        RoyalParchmentCard(
-            modifier = Modifier
-                .fillMaxWidth(0.94f)
-                .padding(vertical = 8.dp),
-            cornerRadius = 22.dp,
-            borderColor = MedievalPalette.InkOutline,
-            accentTrimColor = MedievalPalette.GoldMid,
-            contentPadding = PaddingValues(0.dp)
+        RoyalDialogChrome(
+            title = step.title,
+            subtitle = step.badge,
+            iconRes = R.drawable.ic_royal_guide,
+            onDismiss = onCompleteOrDismiss
         ) {
-            // Cabecera Real del Tutorial
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(
-                                Color(0xFF1B5E20),
-                                Color(0xFF2E7D32),
-                                Color(0xFF1B5E20)
-                            )
-                        )
-                    )
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
-            ) {
-                IconButton(
-                    onClick = onCompleteOrDismiss,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .background(Color.Black.copy(alpha = 0.35f), CircleShape)
-                        .size(48.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "Cerrar tutorial",
-                        tint = Color.White,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
-
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Surface(
-                        color = Color.Black.copy(alpha = 0.35f),
-                        shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, MedievalPalette.GoldBright)
-                    ) {
-                        Text(
-                            text = step.badge,
-                            color = MedievalPalette.GoldBright,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Black,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    Text(
-                        text = step.title,
-                        color = Color.White,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Black,
-                        fontFamily = FontFamily.Serif,
-                        textAlign = TextAlign.Center
-                    )
-                }
-            }
 
             Column(
                 modifier = Modifier

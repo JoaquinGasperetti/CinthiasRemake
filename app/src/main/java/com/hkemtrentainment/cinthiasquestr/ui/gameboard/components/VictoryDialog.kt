@@ -48,6 +48,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.hkemtrentainment.cinthiasquestr.ads.RewardedAdActionButton
 import com.hkemtrentainment.cinthiasquestr.ui.components.ArcadeButtonStyle
+import com.hkemtrentainment.cinthiasquestr.ui.components.RoyalDialogChrome
 import com.hkemtrentainment.cinthiasquestr.ui.components.ChunkyArcadeButton
 import com.hkemtrentainment.cinthiasquestr.ui.components.ForgedIronPanel
 import com.hkemtrentainment.cinthiasquestr.ui.components.GoldCoinIcon
@@ -101,60 +102,32 @@ fun VictoryDialog(
 
     Dialog(
         onDismissRequest = { },
-        properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false)
+        properties = DialogProperties(
+            dismissOnBackPress = false,
+            dismissOnClickOutside = false,
+            usePlatformDefaultWidth = false
+        )
     ) {
-        RoyalParchmentCard(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(8.dp),
-            accentTrimColor = MedievalPalette.GoldMid,
-            contentPadding = PaddingValues(0.dp)
+        RoyalDialogChrome(
+            title = if (hasNextLevel) "¡VICTORIA REAL!" else "¡REINO LIBERADO!",
+            iconRes = R.drawable.ic_royal_trophy
         ) {
-            // Estandarte Superior de Victoria Real
-            Box(
+            // Trío de Estrellas Facetadas con Rebote Secuencial
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(
-                        Brush.horizontalGradient(
-                            colors = listOf(Color(0xFF0E3A8A), Color(0xFF1D62D6), Color(0xFF0E3A8A))
-                        )
-                    )
-                    .padding(vertical = 14.dp, horizontal = 16.dp),
-                contentAlignment = Alignment.Center
+                    .padding(top = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Image(painter = painterResource(id = R.drawable.ic_royal_trophy), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.size(44.dp))
-                        Text(
-                            text = if (hasNextLevel) "¡VICTORIA REAL!" else "¡REINO LIBERADO!",
-                            fontFamily = FontFamily.Serif,
-                            fontWeight = FontWeight.Black,
-                            fontSize = 22.sp,
-                            color = MedievalPalette.GoldBright
-                        )
-                        RoyalCrownIcon(size = 24.dp)
-                    }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    // Trío de Estrellas Facetadas con Rebote Secuencial
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        repeat(3) { index ->
-                            val isStarEarned = index < stars
-                            val starSize = if (index == 1) 52.dp else 40.dp
-                            RoyalStarIcon(
-                                filled = isStarEarned,
-                                size = starSize,
-                                modifier = Modifier.scale(starScales[index].value)
-                            )
-                        }
-                    }
+                repeat(3) { index ->
+                    val isStarEarned = index < stars
+                    val starSize = if (index == 1) 56.dp else 44.dp
+                    RoyalStarIcon(
+                        filled = isStarEarned,
+                        size = starSize,
+                        modifier = Modifier.scale(starScales[index].value)
+                    )
                 }
             }
 

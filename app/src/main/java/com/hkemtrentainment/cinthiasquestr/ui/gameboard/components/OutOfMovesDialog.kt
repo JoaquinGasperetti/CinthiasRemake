@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.hkemtrentainment.cinthiasquestr.ads.RewardedAdActionButton
 import com.hkemtrentainment.cinthiasquestr.ui.components.ArcadeButtonStyle
+import com.hkemtrentainment.cinthiasquestr.ui.components.RoyalDialogChrome
 import com.hkemtrentainment.cinthiasquestr.ui.components.ChunkyArcadeButton
 import com.hkemtrentainment.cinthiasquestr.ui.components.ForgedIronPanel
 import com.hkemtrentainment.cinthiasquestr.ui.components.GoldCoinIcon
@@ -79,50 +80,19 @@ fun OutOfMovesDialog(
     )
     val canAffordContinue = coins >= continueCoinCost
 
-    Dialog(onDismissRequest = { /* Bloqueado para evitar cierres accidentales */ }) {
-        RoyalParchmentCard(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(8.dp),
-            accentTrimColor = Color(0xFFC62828),
-            contentPadding = PaddingValues(0.dp)
+    Dialog(
+        onDismissRequest = { /* Bloqueado para evitar cierres accidentales */ },
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        RoyalDialogChrome(
+            title = if (percentReached >= 75) "¡A UN PASO!" else "¡SIN MOVIMIENTOS!",
+            subtitle = "Saldo disponible: $coins Monedas de Oro",
+            iconRes = R.drawable.ic_royal_hourglass,
+            headerTopColor = Color(0xFFFF6B6B),
+            headerMidColor = Color(0xFFD62B2B),
+            headerBottomColor = Color(0xFF8C1414),
+            onDismiss = onQuitClick
         ) {
-            // Cabecera Dramática Near-Miss
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(
-                        Brush.horizontalGradient(
-                            colors = listOf(Color(0xFF0E3A8A), Color(0xFFD62B2B), Color(0xFF0E3A8A))
-                        )
-                    )
-                    .padding(vertical = 14.dp, horizontal = 16.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Image(
-                        painter = painterResource(id = R.drawable.ic_royal_hourglass),
-                        contentDescription = null,
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.size(48.dp)
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = if (percentReached >= 75) "¡A UN PASO DE LA VICTORIA!" else "¡SIN MOVIMIENTOS!",
-                        fontFamily = FontFamily.Serif,
-                        fontWeight = FontWeight.Black,
-                        fontSize = 20.sp,
-                        color = MedievalPalette.GoldBright,
-                        textAlign = TextAlign.Center
-                    )
-                    Text(
-                        text = "Saldo disponible: $coins Monedas de Oro",
-                        color = Color(0xFFF6EAD4),
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
 
             Column(
                 modifier = Modifier
