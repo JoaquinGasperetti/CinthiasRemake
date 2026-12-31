@@ -119,46 +119,63 @@ fun RewardedAdActionButton(
     onClick: () -> Unit
 ) {
     Surface(
-        color = AdSurfacePalette.CardBg,
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.5.dp, AdSurfacePalette.BorderNeutral),
+        color = Color(0xFFF5F8FF),
+        shape = RoundedCornerShape(18.dp),
+        border = BorderStroke(2.dp, Color(0xFF93B4F5)),
+        shadowElevation = 4.dp,
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(18.dp))
             .clickable(onClick = onClick)
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(Color(0xFF2B6CE6))
+                    .border(2.dp, Color.White, CircleShape),
+                contentAlignment = Alignment.Center
             ) {
-                AdDisclosureBadge(text = badgeText)
                 Icon(
                     imageVector = Icons.Default.OndemandVideo,
                     contentDescription = "Anuncio de video",
-                    tint = AdSurfacePalette.TextPrimary,
-                    modifier = Modifier.size(18.dp)
-                )
-                Text(
-                    text = rewardText,
-                    color = AdSurfacePalette.TextPrimary,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    modifier = Modifier.weight(1f)
+                    tint = Color.White,
+                    modifier = Modifier.size(22.dp)
                 )
             }
-            Text(
-                text = subtitle,
-                color = AdSurfacePalette.TextMuted,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Medium
-            )
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    AdDisclosureBadge(text = badgeText)
+                    Text(
+                        text = rewardText,
+                        color = Color(0xFF102A63),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Black,
+                        maxLines = 1
+                    )
+                }
+                Text(
+                    text = subtitle,
+                    color = Color(0xFF4F6694),
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Medium,
+                    lineHeight = 13.sp
+                )
+            }
         }
     }
 }
@@ -177,100 +194,89 @@ fun AdMobBanner(
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
     val adWidthDp = configuration.screenWidthDp.coerceAtLeast(320)
+    var isAdLoaded by remember { mutableStateOf(false) }
 
+    // Siempre reservamos la altura del banner para que la UI no salte al cargar,
+    // pero NO mostramos marco ni texto "PUBLICIDAD" mientras no haya un anuncio visible.
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(AdSurfacePalette.ContainerBg)
+            .heightIn(min = 68.dp)
+            .then(
+                if (isAdLoaded && !isPreview) {
+                    Modifier.background(AdSurfacePalette.ContainerBg)
+                } else {
+                    Modifier
+                }
+            ),
+        verticalArrangement = Arrangement.Bottom
     ) {
-        HorizontalDivider(
-            thickness = 1.dp,
-            color = AdSurfacePalette.DividerNeutral
-        )
-
-        // Franja fija de identificación publicitaria para separar el banner de la UI del juego
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 3.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
-        ) {
-            AdDisclosureBadge(text = "PUBLICIDAD")
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                text = "Anuncio externo",
-                color = AdSurfacePalette.TextMuted,
-                fontSize = 9.sp,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 0.5.sp
+        if (isAdLoaded && !isPreview) {
+            HorizontalDivider(
+                thickness = 1.dp,
+                color = AdSurfacePalette.DividerNeutral
             )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 10.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                AdDisclosureBadge(text = "PUBLICIDAD")
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = "Anuncio externo",
+                    color = AdSurfacePalette.TextMuted,
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 0.5.sp
+                )
+            }
         }
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 50.dp)
-                .background(AdSurfacePalette.ContainerBg),
-            contentAlignment = Alignment.Center
-        ) {
-            if (isPreview) {
-                Text(
-                    text = "ESPACIO PUBLICITARIO · ANUNCIO BANNER",
-                    color = AdSurfacePalette.TextMuted,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.8.sp
-                )
-            } else {
-                var isAdLoaded by remember { mutableStateOf(false) }
-                val adMobManager = remember(context) {
-                    (context.applicationContext as? CinthiasQuestApp)?.adMobManager
-                }
+        if (!isPreview) {
+            val adMobManager = remember(context) {
+                (context.applicationContext as? CinthiasQuestApp)?.adMobManager
+            }
 
-                val adView = remember(context, adUnitId, adWidthDp) {
-                    AdView(context).apply {
-                        this.adUnitId = adUnitId
-                        setAdSize(
-                            AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
-                                context,
-                                adWidthDp
-                            )
+            val adView = remember(context, adUnitId, adWidthDp) {
+                AdView(context).apply {
+                    this.adUnitId = adUnitId
+                    setAdSize(
+                        AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
+                            context,
+                            adWidthDp
                         )
-                        adListener = object : AdListener() {
-                            override fun onAdLoaded() {
-                                isAdLoaded = true
-                            }
-
-                            override fun onAdFailedToLoad(error: LoadAdError) {
-                                isAdLoaded = false
-                            }
+                    )
+                    adListener = object : AdListener() {
+                        override fun onAdLoaded() {
+                            isAdLoaded = true
                         }
-                        val request = adMobManager?.buildAtpAdRequest()
-                            ?: com.google.android.gms.ads.AdRequest.Builder().build()
+
+                        override fun onAdFailedToLoad(error: LoadAdError) {
+                            isAdLoaded = false
+                        }
+
+                    }
+                    adMobManager?.buildAtpAdRequest()?.let { request ->
                         loadAd(request)
                     }
                 }
+            }
 
-                DisposableEffect(adView) {
-                    onDispose {
-                        try {
-                            adView.destroy()
-                        } catch (_: Exception) {
-                        }
-                    }
+            DisposableEffect(adView) {
+                onDispose {
+                    adView.destroy()
                 }
+            }
 
-                if (!isAdLoaded) {
-                    Text(
-                        text = "ANUNCIO",
-                        color = AdSurfacePalette.TextMuted,
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp
-                    )
-                }
-
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 50.dp),
+                contentAlignment = Alignment.Center
+            ) {
                 AndroidView(
                     factory = { adView },
                     modifier = Modifier.fillMaxWidth()
@@ -373,7 +379,7 @@ fun RewardedInterstitialIntroDialog(
 
                 Surface(
                     color = AdSurfacePalette.ContainerBg,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(22.dp),
                     border = BorderStroke(1.dp, AdSurfacePalette.DividerNeutral),
                     modifier = Modifier.fillMaxWidth()
                 ) {

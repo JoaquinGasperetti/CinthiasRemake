@@ -46,6 +46,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.animation.Crossfade
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -278,23 +280,34 @@ fun WorldMapScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            val selectedWorldBgRes = remember(uiState.selectedWorld.id) {
-                when (uiState.selectedWorld.id) {
-                    1 -> R.drawable.bg_world_1_forest
-                    2 -> R.drawable.bg_world_2_desert
-                    3 -> R.drawable.bg_world_3_crystal
-                    4 -> R.drawable.bg_world_4_candy
-                    5 -> R.drawable.bg_world_5_volcano
-                    else -> R.drawable.bg_game
+            val visibleWorldIdState = remember(uiState.selectedWorld.id) {
+                derivedStateOf {
+                    val scrollCenter = scrollState.value + 360
+                    val sorted = worldYOffsets.entries.sortedBy { it.value }
+                    sorted.lastOrNull { it.value <= scrollCenter }?.key ?: uiState.selectedWorld.id
                 }
             }
-            Image(
-                painter = painterResource(id = selectedWorldBgRes),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                alpha = 1.0f,
-                modifier = Modifier.fillMaxSize()
-            )
+            val selectedWorldBgRes = when (visibleWorldIdState.value) {
+                1 -> R.drawable.bg_world_1_forest
+                2 -> R.drawable.bg_world_2_desert
+                3 -> R.drawable.bg_world_3_crystal
+                4 -> R.drawable.bg_world_4_candy
+                5 -> R.drawable.bg_world_5_volcano
+                else -> R.drawable.bg_game
+            }
+            Crossfade(
+                targetState = selectedWorldBgRes,
+                animationSpec = tween(durationMillis = 480),
+                label = "mapBiomeBg"
+            ) { bgRes ->
+                Image(
+                    painter = painterResource(id = bgRes),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    alpha = 1.0f,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
 
             Box(
                 modifier = Modifier

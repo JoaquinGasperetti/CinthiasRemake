@@ -270,67 +270,39 @@ fun ChunkyArcadeButton(
 @Composable
 fun RoyalParchmentCard(
     modifier: Modifier = Modifier,
-    cornerRadius: Dp = 26.dp,
-    borderColor: Color = MedievalPalette.InkOutline,
-    accentTrimColor: Color = MedievalPalette.BrassFrame,
+    cornerRadius: Dp = 28.dp,
+    accentTrimColor: Color = MedievalPalette.GoldMid,
     contentPadding: PaddingValues = PaddingValues(16.dp),
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Box(
+    val shape = RoundedCornerShape(cornerRadius)
+    Column(
         modifier = modifier
-            .shadow(10.dp, RoundedCornerShape(cornerRadius))
-            .clip(RoundedCornerShape(cornerRadius))
+            .shadow(14.dp, shape)
+            .clip(shape)
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        MedievalPalette.ParchmentLight,
-                        MedievalPalette.ParchmentMid,
-                        MedievalPalette.ParchmentDark
+                        Color(0xFFFFFCF2),
+                        Color(0xFFFFF1CE),
+                        Color(0xFFF6DEB0)
                     )
                 )
             )
-            .border(3.dp, borderColor, RoundedCornerShape(cornerRadius))
-    ) {
-        Image(
-            painter = painterResource(id = R.drawable.board_frame),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            alpha = 0.35f,
-            modifier = Modifier.matchParentSize()
-        )
-
-        // Marco interior de bronce con remaches en las 4 esquinas
-        Canvas(modifier = Modifier.matchParentSize()) {
-            val inset = 6.dp.toPx()
-            drawRoundRect(
-                color = accentTrimColor.copy(alpha = 0.65f),
-                topLeft = Offset(inset, inset),
-                size = Size(size.width - inset * 2, size.height - inset * 2),
-                cornerRadius = CornerRadius((cornerRadius - 4.dp).toPx()),
-                style = Stroke(width = 1.5.dp.toPx())
+            .border(
+                width = 4.dp,
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFFFFF0A0),
+                        accentTrimColor,
+                        Color(0xFFA86600)
+                    )
+                ),
+                shape = shape
             )
-            val rivetRadius = 3.2.dp.toPx()
-            val rInset = 12.dp.toPx()
-            val corners = listOf(
-                Offset(rInset, rInset),
-                Offset(size.width - rInset, rInset),
-                Offset(rInset, size.height - rInset),
-                Offset(size.width - rInset, size.height - rInset)
-            )
-            corners.forEach { pt ->
-                drawCircle(color = MedievalPalette.InkOutline, radius = rivetRadius + 1.2f, center = pt)
-                drawCircle(color = MedievalPalette.GoldBright, radius = rivetRadius, center = pt)
-            }
-        }
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(contentPadding),
-            content = content
-        )
-    }
+            .padding(contentPadding),
+        content = content
+    )
 }
 
 /**
@@ -340,36 +312,40 @@ fun RoyalParchmentCard(
 fun ForgedIronPanel(
     modifier: Modifier = Modifier,
     cornerRadius: Dp = 24.dp,
-    trimColor: Color = MedievalPalette.BrassFrame,
-    contentPadding: PaddingValues = PaddingValues(14.dp),
+    trimColor: Color = MedievalPalette.GoldBright,
+    borderWidth: Dp = 2.5.dp,
+    showCornerRivets: Boolean = false,
+    contentPadding: PaddingValues = PaddingValues(12.dp),
     content: @Composable BoxScope.() -> Unit
 ) {
+    val shape = RoundedCornerShape(cornerRadius)
     Box(
         modifier = modifier
-            .shadow(8.dp, RoundedCornerShape(cornerRadius))
-            .clip(RoundedCornerShape(cornerRadius))
+            .shadow(8.dp, shape)
+            .clip(shape)
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        MedievalPalette.IronSlate,
-                        MedievalPalette.IronDark,
-                        MedievalPalette.DungeonAbyss
+                        Color(0xFF3E8CFF),
+                        Color(0xFF1A57CC),
+                        Color(0xFF0F3585)
                     )
                 )
             )
-            .border(2.5.dp, MedievalPalette.InkOutline, RoundedCornerShape(cornerRadius))
-    ) {
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .padding(2.5.dp)
-                .border(1.5.dp, trimColor.copy(alpha = 0.75f), RoundedCornerShape(cornerRadius - 2.dp))
-        )
-        Box(
-            modifier = Modifier.padding(contentPadding),
-            content = content
-        )
-    }
+            .border(
+                width = borderWidth,
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFFFFF4B8),
+                        trimColor,
+                        Color(0xFFC9820B)
+                    )
+                ),
+                shape = shape
+            )
+            .padding(contentPadding),
+        content = content
+    )
 }
 
 /**
