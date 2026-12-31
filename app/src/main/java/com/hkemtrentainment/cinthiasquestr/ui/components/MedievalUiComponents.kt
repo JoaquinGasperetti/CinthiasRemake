@@ -271,6 +271,7 @@ fun ChunkyArcadeButton(
 fun RoyalParchmentCard(
     modifier: Modifier = Modifier,
     cornerRadius: Dp = 28.dp,
+    borderColor: Color = MedievalPalette.InkOutline,
     accentTrimColor: Color = MedievalPalette.GoldMid,
     contentPadding: PaddingValues = PaddingValues(16.dp),
     content: @Composable ColumnScope.() -> Unit
