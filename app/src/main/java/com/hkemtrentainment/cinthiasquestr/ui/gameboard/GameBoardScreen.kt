@@ -775,8 +775,8 @@ fun GameBoardScreen(
                                         val animatedOffset by animateIntOffsetAsState(
                                             targetValue = targetOffset,
                                             animationSpec = spring(
-                                                dampingRatio = Spring.DampingRatioLowBouncy,
-                                                stiffness = Spring.StiffnessMediumLow
+                                                dampingRatio = 0.48f,
+                                                stiffness = 480f
                                             ),
                                             label = "pieceOffset"
                                         )
@@ -1310,7 +1310,7 @@ fun BoosterItem(
                 ),
             contentAlignment = Alignment.Center
         ) {
-            BoosterCanvasIcon(type = type, size = 36.dp)
+            BoosterCanvasIcon(type = type, size = 44.dp)
         }
 
         // Badge rojo redondo de cantidad (exacto Royal Match)

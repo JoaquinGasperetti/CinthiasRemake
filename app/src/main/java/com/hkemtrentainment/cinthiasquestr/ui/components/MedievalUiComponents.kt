@@ -683,15 +683,19 @@ fun BoosterCanvasIcon(
     modifier: Modifier = Modifier,
     size: Dp = 28.dp
 ) {
-    Canvas(modifier = modifier.size(size)) {
-        when (type) {
-            BoosterType.HAMMER -> drawWarHammer()
-            BoosterType.DYNAMITE -> drawRoyalBomb()
-            BoosterType.SHUFFLE -> drawArcaneShuffle()
-            BoosterType.ARROW -> drawRoyalArrow()
-            BoosterType.CANNON -> drawRoyalCannon()
-        }
+    val iconRes = when (type) {
+        BoosterType.HAMMER -> R.drawable.ic_booster_hammer
+        BoosterType.ARROW -> R.drawable.ic_booster_arrow
+        BoosterType.CANNON -> R.drawable.ic_booster_cannon
+        BoosterType.SHUFFLE -> R.drawable.ic_booster_shuffle
+        BoosterType.DYNAMITE -> R.drawable.ic_booster_dynamite
     }
+    Image(
+        painter = painterResource(id = iconRes),
+        contentDescription = null,
+        contentScale = ContentScale.Fit,
+        modifier = modifier.size(size)
+    )
 }
 
 private fun DrawScope.drawWarHammer() {

@@ -100,6 +100,13 @@ fun OutOfMovesDialog(
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_royal_hourglass),
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.size(48.dp)
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = if (percentReached >= 75) "¡A UN PASO DE LA VICTORIA!" else "¡SIN MOVIMIENTOS!",
                         fontFamily = FontFamily.Serif,
