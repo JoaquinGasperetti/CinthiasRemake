@@ -247,6 +247,33 @@ enum class BoardShape(
         get() = mask.sumOf { rowStr -> rowStr.count { it == '#' } }
 }
 
+/**
+ * Tipos de objetivo estilo Royal Match mostrados en la tarjeta "Objetivo" del HUD superior.
+ */
+enum class ObjectiveType {
+    GEM,
+    GRASS,
+    BOX
+}
+
+data class LevelObjective(
+    val type: ObjectiveType,
+    val targetCount: Int,
+    val pieceType: GamePieceType? = null
+)
+
+enum class PrePlacedObstacleType {
+    GRASS,
+    BOX_1,
+    BOX_2
+}
+
+data class PrePlacedObstacle(
+    val row: Int,
+    val col: Int,
+    val obstacleType: PrePlacedObstacleType
+)
+
 data class PrePlacedRelic(
     val row: Int,
     val col: Int,
@@ -261,7 +288,9 @@ data class LevelConfig(
     val targetScore: Int,
     val moves: Int,
     val activePieceTypes: List<GamePieceType> = GamePieceType.entries,
-    val prePlacedRelics: List<PrePlacedRelic> = emptyList()
+    val prePlacedRelics: List<PrePlacedRelic> = emptyList(),
+    val prePlacedObstacles: List<PrePlacedObstacle> = emptyList(),
+    val objectives: List<LevelObjective> = emptyList()
 ) {
     fun isCellActive(row: Int, col: Int): Boolean = boardShape.isCellActive(row, col)
 }
@@ -568,6 +597,8 @@ object WorldRepository {
             moves = 14,
             colors = ALL_SIX_COLORS
         )
+        val obstacles = buildRoyalObstaclesForLevel(safeLevel, blueprint.shape)
+        val objectives = buildRoyalObjectivesForLevel(safeLevel, blueprint.colors, obstacles)
         return LevelConfig(
             levelNumber = safeLevel,
             worldId = world.id,
@@ -576,8 +607,71 @@ object WorldRepository {
             targetScore = blueprint.targetScore,
             moves = blueprint.moves,
             activePieceTypes = blueprint.colors,
-            prePlacedRelics = blueprint.prePlacedRelics
+            prePlacedRelics = blueprint.prePlacedRelics,
+            prePlacedObstacles = obstacles,
+            objectives = objectives
         )
+    }
+
+
+    private fun buildRoyalObstaclesForLevel(level: Int, shape: BoardShape): List<PrePlacedObstacle> {
+        val list = mutableListOf<PrePlacedObstacle>()
+        when {
+            level == 1 -> {
+                // Nivel 1: Césped real en la franja central para presentar la mecánica
+                for (r in 3..4) for (c in 2..5) {
+                    if (shape.isCellActive(r, c)) list.add(PrePlacedObstacle(r, c, PrePlacedObstacleType.GRASS))
+                }
+            }
+            level % 2 == 0 -> {
+                // Niveles pares: Cajas de madera estilo Royal Match
+                val rows = if (level >= 10) listOf(2, 5) else listOf(3, 4)
+                for (r in rows) for (c in 1..6 step 2) {
+                    if (shape.isCellActive(r, c)) {
+                        val type = if (level >= 12 && (r + c) % 4 == 0) PrePlacedObstacleType.BOX_2 else PrePlacedObstacleType.BOX_1
+                        list.add(PrePlacedObstacle(r, c, type))
+                    }
+                }
+            }
+            else -> {
+                // Niveles impares >= 3: combinación de Césped Real + Cajas
+                for (r in 2..5) for (c in 2..5) {
+                    if (!shape.isCellActive(r, c)) continue
+                    if ((r == 2 || r == 5) && (c == 2 || c == 5) && level >= 5) {
+                        list.add(PrePlacedObstacle(r, c, PrePlacedObstacleType.BOX_1))
+                    } else if ((r + c) % 2 == 0) {
+                        list.add(PrePlacedObstacle(r, c, PrePlacedObstacleType.GRASS))
+                    }
+                }
+            }
+        }
+        return list
+    }
+
+    private fun buildRoyalObjectivesForLevel(
+        level: Int,
+        colors: List<GamePieceType>,
+        obstacles: List<PrePlacedObstacle>
+    ): List<LevelObjective> {
+        val objectives = mutableListOf<LevelObjective>()
+        val grassCount = obstacles.count { it.obstacleType == PrePlacedObstacleType.GRASS }
+        val boxCount = obstacles.count { it.obstacleType == PrePlacedObstacleType.BOX_1 || it.obstacleType == PrePlacedObstacleType.BOX_2 }
+
+        if (grassCount > 0) {
+            objectives.add(LevelObjective(ObjectiveType.GRASS, grassCount))
+        }
+        if (boxCount > 0) {
+            objectives.add(LevelObjective(ObjectiveType.BOX, boxCount))
+        }
+        if (objectives.size < 2 && colors.isNotEmpty()) {
+            val primaryColor = colors[level % colors.size]
+            objectives.add(LevelObjective(ObjectiveType.GEM, (10 + level).coerceAtMost(28), pieceType = primaryColor))
+        }
+        if (objectives.size < 2 && colors.size >= 2) {
+            val secondaryColor = colors[(level + 2) % colors.size]
+            objectives.add(LevelObjective(ObjectiveType.GEM, (8 + level / 2).coerceAtMost(22), pieceType = secondaryColor))
+        }
+        return objectives
     }
 
     const val MAX_GAME_LEVELS = 25

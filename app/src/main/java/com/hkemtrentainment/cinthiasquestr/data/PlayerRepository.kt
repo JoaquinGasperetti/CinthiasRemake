@@ -26,6 +26,8 @@ class PlayerRepository(private val dataStore: DataStore<Preferences>) {
         val HAMMER = intPreferencesKey("hammer")
         val DYNAMITE = intPreferencesKey("dynamite")
         val SHUFFLE = intPreferencesKey("shuffle")
+        val ARROW = intPreferencesKey("arrow")
+        val CANNON = intPreferencesKey("cannon")
         val LEVEL_STARS = stringPreferencesKey("level_stars")
         val WIN_STREAK = intPreferencesKey("win_streak")
         val BEST_WIN_STREAK = intPreferencesKey("best_win_streak")
@@ -73,6 +75,8 @@ class PlayerRepository(private val dataStore: DataStore<Preferences>) {
                 hammer = preferences[PreferencesKeys.HAMMER] ?: 1,
                 dynamite = preferences[PreferencesKeys.DYNAMITE] ?: 1,
                 shuffle = preferences[PreferencesKeys.SHUFFLE] ?: 1,
+                arrow = preferences[PreferencesKeys.ARROW] ?: 1,
+                cannon = preferences[PreferencesKeys.CANNON] ?: 1,
                 levelStars = starsMap,
                 winStreak = preferences[PreferencesKeys.WIN_STREAK] ?: 0,
                 bestWinStreak = preferences[PreferencesKeys.BEST_WIN_STREAK] ?: 0,
@@ -130,6 +134,8 @@ class PlayerRepository(private val dataStore: DataStore<Preferences>) {
                     BoosterType.HAMMER -> PreferencesKeys.HAMMER
                     BoosterType.DYNAMITE -> PreferencesKeys.DYNAMITE
                     BoosterType.SHUFFLE -> PreferencesKeys.SHUFFLE
+                    BoosterType.ARROW -> PreferencesKeys.ARROW
+                    BoosterType.CANNON -> PreferencesKeys.CANNON
                 }
                 val currentBooster = preferences[key] ?: 1
                 preferences[key] = currentBooster + 1
@@ -176,6 +182,8 @@ class PlayerRepository(private val dataStore: DataStore<Preferences>) {
                     BoosterType.HAMMER -> PreferencesKeys.HAMMER
                     BoosterType.DYNAMITE -> PreferencesKeys.DYNAMITE
                     BoosterType.SHUFFLE -> PreferencesKeys.SHUFFLE
+                    BoosterType.ARROW -> PreferencesKeys.ARROW
+                    BoosterType.CANNON -> PreferencesKeys.CANNON
                 }
                 preferences[PreferencesKeys.STAR_CHEST_TIER] = currentTier + 1
                 preferences[PreferencesKeys.COINS] = (preferences[PreferencesKeys.COINS] ?: 0) + coinReward
@@ -192,6 +200,8 @@ class PlayerRepository(private val dataStore: DataStore<Preferences>) {
                 BoosterType.HAMMER -> PreferencesKeys.HAMMER
                 BoosterType.DYNAMITE -> PreferencesKeys.DYNAMITE
                 BoosterType.SHUFFLE -> PreferencesKeys.SHUFFLE
+                BoosterType.ARROW -> PreferencesKeys.ARROW
+                BoosterType.CANNON -> PreferencesKeys.CANNON
             }
             val current = preferences[key] ?: 1
             preferences[key] = maxOf(0, current + amount)

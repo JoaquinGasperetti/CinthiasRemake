@@ -35,6 +35,8 @@ data class PlayerData(
     val hammer: Int = 1,
     val dynamite: Int = 1,
     val shuffle: Int = 1,
+    val arrow: Int = 1,
+    val cannon: Int = 1,
     val levelStars: Map<Int, Int> = emptyMap(), // Map of level number -> earned stars (1..3)
     // Retención y Meta-Progresión
     val winStreak: Int = 0, // Niveles ganados de forma consecutiva (otorga Power-Ups al inicio del nivel)

@@ -7,6 +7,8 @@ import com.hkemtrentainment.cinthiasquestr.audio.GameSound
 import com.hkemtrentainment.cinthiasquestr.audio.SoundManager
 import com.hkemtrentainment.cinthiasquestr.data.BoardShape
 import com.hkemtrentainment.cinthiasquestr.data.LevelConfig
+import com.hkemtrentainment.cinthiasquestr.data.ObjectiveType
+import com.hkemtrentainment.cinthiasquestr.data.PrePlacedObstacleType
 import com.hkemtrentainment.cinthiasquestr.data.PlayerRepository
 import com.hkemtrentainment.cinthiasquestr.data.WorldRepository
 import kotlinx.coroutines.Job
@@ -52,8 +54,21 @@ data class ParticleBurstEvent(
     val isColorBombMega: Boolean = false
 )
 
+data class LevelObjectiveProgress(
+    val type: ObjectiveType,
+    val targetCount: Int,
+    val currentCount: Int,
+    val pieceType: GamePieceType? = null
+) {
+    val remaining: Int get() = maxOf(0, targetCount - currentCount)
+    val isCompleted: Boolean get() = currentCount >= targetCount
+}
+
 data class GameUIState(
     val grid: List<List<GamePiece>> = emptyList(),
+    val obstacleGrid: List<List<BoardObstacle>> = List(8) { List(8) { BoardObstacle.NONE } },
+    val obstacleLayerGrid: List<List<Int>> = List(8) { List(8) { 0 } },
+    val objectives: List<LevelObjectiveProgress> = emptyList(),
     val boardShape: BoardShape = BoardShape.CLASSIC_SQUARE,
     val levelTitle: String = "",
     val score: Int = 0,
@@ -133,7 +148,8 @@ enum class SwipeDirection {
 
 class GameViewModel(
     private val playerRepository: PlayerRepository,
-    val selectedLevel: Int = 1
+    val selectedLevel: Int = 1,
+    private val preLevelBoosters: Set<GamePiecePowerUp> = emptySet()
 ) : ViewModel() {
     private val safeLevel = selectedLevel.coerceIn(1, WorldRepository.MAX_GAME_LEVELS)
     private val levelConfig: LevelConfig = WorldRepository.getLevelConfig(safeLevel)
@@ -155,6 +171,9 @@ class GameViewModel(
             }
         }
     }
+    private val logicalObstacles = MutableList(8) { MutableList(8) { BoardObstacle.NONE } }
+    private val logicalObstacleLayers = MutableList(8) { MutableList(8) { 0 } }
+    private val objectiveProgressList = mutableListOf<LevelObjectiveProgress>()
     private var idleHintJob: Job? = null
     private var cheerHoldJob: Job? = null
     private var hasAppliedStreakBonusForSession = false
@@ -203,7 +222,9 @@ class GameViewModel(
                         boosterInventory = mapOf(
                             BoosterType.HAMMER to playerData.hammer,
                             BoosterType.DYNAMITE to playerData.dynamite,
-                            BoosterType.SHUFFLE to playerData.shuffle
+                            BoosterType.SHUFFLE to playerData.shuffle,
+                            BoosterType.ARROW to playerData.arrow,
+                            BoosterType.CANNON to playerData.cannon
                         ),
                         coins = playerData.coins,
                         winStreak = if (it.isGameOver && !it.isGameWon && streakAtRiskOnLoss > 0) {
@@ -278,9 +299,48 @@ class GameViewModel(
             }
         } while ((findMatches().isNotEmpty() || !hasPossibleMoves()) && attempts < 50)
 
-        // Colocar reliquias tácticas predefinidas del nivel en casillas activas
+        // Inicializar obstáculos Royal Match (Césped Real y Cajas de Madera)
+        for (r in 0 until 8) {
+            for (c in 0 until 8) {
+                logicalObstacles[r][c] = BoardObstacle.NONE
+                logicalObstacleLayers[r][c] = 0
+            }
+        }
+        for (obs in levelConfig.prePlacedObstacles) {
+            if (isCellPlayable(obs.row, obs.col)) {
+                when (obs.obstacleType) {
+                    PrePlacedObstacleType.GRASS -> {
+                        logicalObstacles[obs.row][obs.col] = BoardObstacle.GRASS
+                        logicalObstacleLayers[obs.row][obs.col] = 1
+                    }
+                    PrePlacedObstacleType.BOX_1 -> {
+                        logicalObstacles[obs.row][obs.col] = BoardObstacle.BOX
+                        logicalObstacleLayers[obs.row][obs.col] = 1
+                    }
+                    PrePlacedObstacleType.BOX_2 -> {
+                        logicalObstacles[obs.row][obs.col] = BoardObstacle.BOX
+                        logicalObstacleLayers[obs.row][obs.col] = 2
+                    }
+                }
+            }
+        }
+
+        // Inicializar objetivos Royal Match
+        objectiveProgressList.clear()
+        for (obj in levelConfig.objectives) {
+            objectiveProgressList.add(
+                LevelObjectiveProgress(
+                    type = obj.type,
+                    targetCount = obj.targetCount,
+                    currentCount = 0,
+                    pieceType = obj.pieceType
+                )
+            )
+        }
+
+        // Colocar reliquias tácticas predefinidas del nivel en casillas activas sin cajas
         for (relic in levelConfig.prePlacedRelics) {
-            if (isCellPlayable(relic.row, relic.col)) {
+            if (isCellPlayable(relic.row, relic.col) && logicalObstacles[relic.row][relic.col] != BoardObstacle.BOX) {
                 val base = logicalGrid[relic.row][relic.col]
                 logicalGrid[relic.row][relic.col] = base.copy(
                     powerUp = relic.powerUp,
@@ -288,6 +348,28 @@ class GameViewModel(
                     isEmpty = false,
                     isBlocked = false
                 )
+            }
+        }
+
+        // Colocar Pre-Level Boosters seleccionados (Cohete, TNT, Bola de Luz)
+        if (preLevelBoosters.isNotEmpty()) {
+            val candidates = mutableListOf<Pair<Int, Int>>()
+            for (r in 0..7) for (c in 0..7) {
+                if (isCellPlayable(r, c) &&
+                    logicalObstacles[r][c] != BoardObstacle.BOX &&
+                    logicalGrid[r][c].powerUp == GamePiecePowerUp.NONE
+                ) candidates.add(r to c)
+            }
+            candidates.shuffle()
+            preLevelBoosters.forEachIndexed { idx, pUp ->
+                if (idx < candidates.size) {
+                    val (r, c) = candidates[idx]
+                    val actualPower = if (pUp == GamePiecePowerUp.LINE_BLASTER) GamePiecePowerUp.ROCKET_H else pUp
+                    logicalGrid[r][c] = logicalGrid[r][c].copy(
+                        powerUp = actualPower,
+                        id = UUID.randomUUID().toString()
+                    )
+                }
             }
         }
 
@@ -404,7 +486,112 @@ class GameViewModel(
     }
 
     private fun syncUI() {
-        _uiState.update { it.copy(grid = logicalGrid.map { row -> row.toList() }) }
+        _uiState.update {
+            it.copy(
+                grid = logicalGrid.map { row -> row.toList() },
+                obstacleGrid = logicalObstacles.map { row -> row.toList() },
+                obstacleLayerGrid = logicalObstacleLayers.map { row -> row.toList() },
+                objectives = objectiveProgressList.toList()
+            )
+        }
+    }
+
+    private fun isBoxAt(r: Int, c: Int): Boolean {
+        return r in 0..7 && c in 0..7 && logicalObstacles[r][c] == BoardObstacle.BOX && logicalObstacleLayers[r][c] > 0
+    }
+
+    /**
+     * Elige casillas estratégicas para la Hélice (Propeller) estilo Royal Match:
+     * prioriza Cajas, luego Césped Real, luego gemas del color objetivo.
+     */
+    private fun pickStrategicPropellerTargets(count: Int, exclude: Set<Pair<Int, Int>>): List<Pair<Int, Int>> {
+        val boxes = mutableListOf<Pair<Int, Int>>()
+        val grass = mutableListOf<Pair<Int, Int>>()
+        val targetGems = mutableListOf<Pair<Int, Int>>()
+        val neededColors = objectiveProgressList
+            .filter { it.type == ObjectiveType.GEM && !it.isCompleted && it.pieceType != null }
+            .mapNotNull { it.pieceType }
+            .toSet()
+        val others = mutableListOf<Pair<Int, Int>>()
+
+        for (r in 0..7) for (c in 0..7) {
+            val coord = r to c
+            if (!isCellPlayable(r, c) || coord in exclude) continue
+            when {
+                isBoxAt(r, c) -> boxes.add(coord)
+                logicalObstacles[r][c] == BoardObstacle.GRASS && logicalObstacleLayers[r][c] > 0 -> grass.add(coord)
+                logicalGrid[r][c].type in neededColors -> targetGems.add(coord)
+                else -> others.add(coord)
+            }
+        }
+        val pool = boxes.shuffled() + grass.shuffled() + targetGems.shuffled() + others.shuffled()
+        return pool.take(count)
+    }
+
+    /**
+     * Actualiza objetivos de gemas destruidas y obstáculos (Césped bajo gema y Cajas adyacentes o golpeadas).
+     */
+    private fun processDestructionForObjectivesAndObstacles(
+        destroyedCoords: Set<Pair<Int, Int>>,
+        directHitBoxes: Boolean = true
+    ) {
+        val damagedBoxesThisStep = mutableSetOf<Pair<Int, Int>>()
+        for ((r, c) in destroyedCoords) {
+            if (!isCellPlayable(r, c)) continue
+
+            // 1. Contar gema destruida para objetivos de color
+            val piece = logicalGrid[r][c]
+            if (!piece.isEmpty && !isBoxAt(r, c)) {
+                for (i in objectiveProgressList.indices) {
+                    val obj = objectiveProgressList[i]
+                    if (obj.type == ObjectiveType.GEM && obj.pieceType == piece.type && !obj.isCompleted) {
+                        objectiveProgressList[i] = obj.copy(currentCount = (obj.currentCount + 1).coerceAtMost(obj.targetCount))
+                    }
+                }
+            }
+
+            // 2. Limpiar Césped Real debajo de la gema
+            if (logicalObstacles[r][c] == BoardObstacle.GRASS && logicalObstacleLayers[r][c] > 0) {
+                logicalObstacleLayers[r][c] = (logicalObstacleLayers[r][c] - 1).coerceAtLeast(0)
+                if (logicalObstacleLayers[r][c] == 0) {
+                    logicalObstacles[r][c] = BoardObstacle.NONE
+                    for (i in objectiveProgressList.indices) {
+                        val obj = objectiveProgressList[i]
+                        if (obj.type == ObjectiveType.GRASS && !obj.isCompleted) {
+                            objectiveProgressList[i] = obj.copy(currentCount = (obj.currentCount + 1).coerceAtMost(obj.targetCount))
+                        }
+                    }
+                }
+            }
+
+            // 3. Daño directo a Caja (por Power-Up / Booster / Hélice)
+            if (directHitBoxes && isBoxAt(r, c) && (r to c) !in damagedBoxesThisStep) {
+                damagedBoxesThisStep.add(r to c)
+            }
+
+            // 4. Daño adyacente a Cajas (estilo Royal Match: 1 match junto a la caja le quita 1 capa)
+            if (!isBoxAt(r, c)) {
+                val adj = listOf((r - 1) to c, (r + 1) to c, r to (c - 1), r to (c + 1))
+                for ((ar, ac) in adj) {
+                    if (isBoxAt(ar, ac) && (ar to ac) !in damagedBoxesThisStep) {
+                        damagedBoxesThisStep.add(ar to ac)
+                    }
+                }
+            }
+        }
+
+        for ((br, bc) in damagedBoxesThisStep) {
+            logicalObstacleLayers[br][bc] = (logicalObstacleLayers[br][bc] - 1).coerceAtLeast(0)
+            if (logicalObstacleLayers[br][bc] == 0) {
+                logicalObstacles[br][bc] = BoardObstacle.NONE
+                for (i in objectiveProgressList.indices) {
+                    val obj = objectiveProgressList[i]
+                    if (obj.type == ObjectiveType.BOX && !obj.isCompleted) {
+                        objectiveProgressList[i] = obj.copy(currentCount = (obj.currentCount + 1).coerceAtMost(obj.targetCount))
+                    }
+                }
+            }
+        }
     }
 
     fun onSwipe(row: Int, col: Int, direction: SwipeDirection) {
@@ -433,6 +620,7 @@ class GameViewModel(
 
     private suspend fun processMove(r1: Int, c1: Int, r2: Int, c2: Int) {
         if (!isCellPlayable(r1, c1) || !isCellPlayable(r2, c2) ||
+            isBoxAt(r1, c1) || isBoxAt(r2, c2) ||
             logicalGrid[r1][c1].isEmpty || logicalGrid[r2][c2].isEmpty
         ) {
             _uiState.update { it.copy(boardState = BoardState.IDLE) }
@@ -601,7 +789,72 @@ class GameViewModel(
             return affected
         }
 
-        // Dos Line Blasters: Cruz completa en (r1, c1) y (r2, c2)
+        val isRocket1 = p1.powerUp == GamePiecePowerUp.ROCKET_H || p1.powerUp == GamePiecePowerUp.ROCKET_V || p1.powerUp == GamePiecePowerUp.LINE_BLASTER
+        val isRocket2 = p2.powerUp == GamePiecePowerUp.ROCKET_H || p2.powerUp == GamePiecePowerUp.ROCKET_V || p2.powerUp == GamePiecePowerUp.LINE_BLASTER
+        val isProp1 = p1.powerUp == GamePiecePowerUp.PROPELLER
+        val isProp2 = p2.powerUp == GamePiecePowerUp.PROPELLER
+        val isTnt1 = p1.powerUp == GamePiecePowerUp.EXPLOSIVE_BOMB
+        val isTnt2 = p2.powerUp == GamePiecePowerUp.EXPLOSIVE_BOMB
+
+        // Hélice + Hélice: crea 3 hélices que golpean 3 objetivos estratégicos
+        if (isProp1 && isProp2) {
+            val affected = mutableSetOf(r1 to c1, r2 to c2)
+            for ((dr, dc) in listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1)) {
+                if (isCellPlayable(r2 + dr, c2 + dc)) affected.add((r2 + dr) to (c2 + dc))
+            }
+            affected.addAll(pickStrategicPropellerTargets(3, affected))
+            return affected
+        }
+
+        // Hélice + Cohete: lleva un cohete a un objetivo estratégico y limpia su fila/columna
+        if ((isProp1 && isRocket2) || (isProp2 && isRocket1)) {
+            val affected = mutableSetOf(r1 to c1, r2 to c2)
+            val target = pickStrategicPropellerTargets(1, affected).firstOrNull() ?: (r2 to c2)
+            affected.add(target)
+            for (i in 0 until 8) {
+                if (isCellPlayable(target.first, i)) affected.add(target.first to i)
+                if (isCellPlayable(i, target.second)) affected.add(i to target.second)
+            }
+            return affected
+        }
+
+        // Hélice + TNT: lleva el TNT a un objetivo estratégico y explota 5x5 allí
+        if ((isProp1 && isTnt2) || (isProp2 && isTnt1)) {
+            val affected = mutableSetOf(r1 to c1, r2 to c2)
+            val target = pickStrategicPropellerTargets(1, affected).firstOrNull() ?: (r2 to c2)
+            for (dr in -2..2) for (dc in -2..2) {
+                val nr = target.first + dr
+                val nc = target.second + dc
+                if (isCellPlayable(nr, nc)) affected.add(nr to nc)
+            }
+            return affected
+        }
+
+        // Cohete + TNT (cualquier variante de cohete): Super Cruz de 3 filas y 3 columnas
+        if ((isRocket1 && isTnt2) || (isRocket2 && isTnt1)) {
+            val affected = mutableSetOf<Pair<Int, Int>>()
+            for (d in -1..1) {
+                val targetR = (r2 + d).coerceIn(0, 7)
+                val targetC = (c2 + d).coerceIn(0, 7)
+                for (i in 0 until 8) {
+                    if (isCellPlayable(targetR, i)) affected.add(targetR to i)
+                    if (isCellPlayable(i, targetC)) affected.add(i to targetC)
+                }
+            }
+            return affected
+        }
+
+        // Cohete + Cohete: Cruz completa en (r2, c2)
+        if (isRocket1 && isRocket2) {
+            val affected = mutableSetOf(r1 to c1, r2 to c2)
+            for (i in 0 until 8) {
+                if (isCellPlayable(r2, i)) affected.add(r2 to i)
+                if (isCellPlayable(i, c2)) affected.add(i to c2)
+            }
+            return affected
+        }
+
+        // Cualquier otro combo de 2 Power-Ups
         if (p1.powerUp != GamePiecePowerUp.NONE && p2.powerUp != GamePiecePowerUp.NONE) {
             return setOf(r1 to c1, r2 to c2)
         }
@@ -669,6 +922,35 @@ class GameViewModel(
                 shockwaveCenters.add(coord)
 
                 when (piece.powerUp) {
+                    GamePiecePowerUp.ROCKET_H -> {
+                        blasterRows.add(coord.first)
+                        for (i in 0 until 8) {
+                            if (isCellPlayable(coord.first, i) && finalDestructionSet.add(coord.first to i)) {
+                                queue.add(coord.first to i)
+                            }
+                        }
+                    }
+                    GamePiecePowerUp.ROCKET_V -> {
+                        blasterCols.add(coord.second)
+                        for (i in 0 until 8) {
+                            if (isCellPlayable(i, coord.second) && finalDestructionSet.add(i to coord.second)) {
+                                queue.add(i to coord.second)
+                            }
+                        }
+                    }
+                    GamePiecePowerUp.PROPELLER -> {
+                        // Despegue: limpia las 4 casillas adyacentes + vuela a un objetivo estratégico
+                        for ((dr, dc) in listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1)) {
+                            val nr = coord.first + dr
+                            val nc = coord.second + dc
+                            if (isCellPlayable(nr, nc) && finalDestructionSet.add(nr to nc)) queue.add(nr to nc)
+                        }
+                        val target = pickStrategicPropellerTargets(1, finalDestructionSet).firstOrNull()
+                        if (target != null && finalDestructionSet.add(target)) {
+                            queue.add(target)
+                            shockwaveCenters.add(target)
+                        }
+                    }
                     GamePiecePowerUp.LINE_BLASTER -> {
                         blasterRows.add(coord.first)
                         blasterCols.add(coord.second)
@@ -682,8 +964,9 @@ class GameViewModel(
                         }
                     }
                     GamePiecePowerUp.EXPLOSIVE_BOMB -> {
-                        for (dr in -1..1) {
-                            for (dc in -1..1) {
+                        // TNT estilo Royal Match: radio de 2 casillas (5x5)
+                        for (dr in -2..2) {
+                            for (dc in -2..2) {
                                 val nr = coord.first + dr
                                 val nc = coord.second + dc
                                 if (isCellPlayable(nr, nc)) {
@@ -908,8 +1191,13 @@ class GameViewModel(
             delay(180)
             _uiState.update { it.copy(matchParticles = emptySet()) }
 
+            processDestructionForObjectivesAndObstacles(
+                destroyedCoords = finalDestructionSet,
+                directHitBoxes = powerUpTriggered || isSpecialSwap
+            )
+
             for (coord in finalDestructionSet) {
-                if (coord !in powerUpPositions && isCellPlayable(coord.first, coord.second)) {
+                if (coord !in powerUpPositions && isCellPlayable(coord.first, coord.second) && !isBoxAt(coord.first, coord.second)) {
                     logicalGrid[coord.first][coord.second] = GamePiece(
                         type = randomType(),
                         id = "EMPTY_${UUID.randomUUID()}",
@@ -1051,7 +1339,18 @@ class GameViewModel(
 
         if (maxHRun >= 5 || maxVRun >= 5) return GamePiecePowerUp.COLOR_BOMB
         if (maxHRun >= 3 && maxVRun >= 3) return GamePiecePowerUp.EXPLOSIVE_BOMB
-        if (maxHRun >= 4 || maxVRun >= 4) return GamePiecePowerUp.LINE_BLASTER
+        if (maxHRun >= 4) return GamePiecePowerUp.ROCKET_H
+        if (maxVRun >= 4) return GamePiecePowerUp.ROCKET_V
+        // Cuadrado 2x2 estilo Royal Match -> Hélice (Propeller)
+        if (matchSet.size == 4) {
+            val rs = matchSet.map { it.first }.toSet()
+            val cs = matchSet.map { it.second }.toSet()
+            if (rs.size == 2 && cs.size == 2 &&
+                rs.max() - rs.min() == 1 && cs.max() - cs.min() == 1
+            ) {
+                return GamePiecePowerUp.PROPELLER
+            }
+        }
 
         return GamePiecePowerUp.NONE
     }
@@ -1208,6 +1507,23 @@ class GameViewModel(
             if (!found) combined.add(line.toMutableSet())
         }
 
+        // Detectar cuadrados 2x2 estilo Royal Match para generar Hélices (Propellers)
+        for (r in 0 until 7) {
+            for (c in 0 until 7) {
+                val coords = listOf(r to c, r to (c + 1), (r + 1) to c, (r + 1) to (c + 1))
+                if (coords.any { !isCellPlayable(it.first, it.second) || isBoxAt(it.first, it.second) }) continue
+                val pieces = coords.map { logicalGrid[it.first][it.second] }
+                if (pieces.any { it.isEmpty || it.isBlocked || it.id.startsWith("EMPTY") || it.powerUp == GamePiecePowerUp.COLOR_BOMB }) continue
+                val baseType = pieces[0].type
+                if (pieces.all { it.type == baseType }) {
+                    val sq = coords.toSet()
+                    if (combined.none { existing -> sq.all { it in existing } }) {
+                        combined.add(sq.toMutableSet())
+                    }
+                }
+            }
+        }
+
         return combined
     }
 
@@ -1344,7 +1660,9 @@ class GameViewModel(
 
     private suspend fun checkGameOver() {
         val currentState = _uiState.value
-        if (currentState.score >= currentState.targetScore && !currentState.isGameWon) {
+        val allObjectivesDone = objectiveProgressList.isNotEmpty() && objectiveProgressList.all { it.isCompleted }
+        val wonByScoreFallback = objectiveProgressList.isEmpty() && currentState.score >= currentState.targetScore
+        if ((allObjectivesDone || wonByScoreFallback) && !currentState.isGameWon) {
             idleHintJob?.cancel()
 
             val playableCoords = mutableListOf<Pair<Int, Int>>()
@@ -1699,6 +2017,16 @@ class GameViewModel(
                     BoosterType.HAMMER -> {
                         if (isCellPlayable(row, col)) affected.add(row to col)
                     }
+                    BoosterType.ARROW -> {
+                        for (c in 0 until 8) {
+                            if (isCellPlayable(row, c)) affected.add(row to c)
+                        }
+                    }
+                    BoosterType.CANNON -> {
+                        for (r in 0 until 8) {
+                            if (isCellPlayable(r, col)) affected.add(r to col)
+                        }
+                    }
                     BoosterType.DYNAMITE -> {
                         for (r in (row - 1)..(row + 1)) {
                             for (c in (col - 1)..(col + 1)) {
@@ -1723,6 +2051,27 @@ class GameViewModel(
         // Caso 2: Tap-to-Select y Tap-to-Swap en estado IDLE
         if (state.boardState == BoardState.IDLE) {
             val currentSelected = state.selectedCell
+            val tappedPiece = logicalGrid[row][col]
+            // Estilo Royal Match: tocar directamente un Power-Up (salvo Bola de Luz) lo activa al instante
+            if (currentSelected == null && !isBoxAt(row, col) &&
+                tappedPiece.powerUp != GamePiecePowerUp.NONE &&
+                tappedPiece.powerUp != GamePiecePowerUp.COLOR_BOMB
+            ) {
+                clearInteractionOverlays()
+                viewModelScope.launch {
+                    _uiState.update {
+                        it.copy(
+                            movesLeft = maxOf(0, it.movesLeft - 1),
+                            boardState = BoardState.RESOLVING
+                        )
+                    }
+                    resolveMatches(
+                        initialMatches = listOf(setOf(row to col)),
+                        swapOrigin = row to col
+                    )
+                }
+                return
+            }
             if (currentSelected == null) {
                 _uiState.update {
                     it.copy(
@@ -1870,8 +2219,9 @@ class GameViewModel(
         delay(180)
         _uiState.update { it.copy(matchParticles = emptySet()) }
 
+        processDestructionForObjectivesAndObstacles(finalDestructionSet, directHitBoxes = true)
         for (coord in finalDestructionSet) {
-            if (isCellPlayable(coord.first, coord.second)) {
+            if (isCellPlayable(coord.first, coord.second) && !isBoxAt(coord.first, coord.second)) {
                 logicalGrid[coord.first][coord.second] = GamePiece(
                     type = randomType(),
                     id = "EMPTY_${UUID.randomUUID()}",
@@ -1920,12 +2270,13 @@ class GameViewModel(
 
     class Factory(
         private val playerRepository: PlayerRepository,
-        private val selectedLevel: Int = 1
+        private val selectedLevel: Int = 1,
+        private val preLevelBoosters: Set<GamePiecePowerUp> = emptySet()
     ) : ViewModelProvider.Factory {
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             if (modelClass.isAssignableFrom(GameViewModel::class.java)) {
                 @Suppress("UNCHECKED_CAST")
-                return GameViewModel(playerRepository, selectedLevel) as T
+                return GameViewModel(playerRepository, selectedLevel, preLevelBoosters) as T
             }
             throw IllegalArgumentException("Unknown ViewModel class")
         }

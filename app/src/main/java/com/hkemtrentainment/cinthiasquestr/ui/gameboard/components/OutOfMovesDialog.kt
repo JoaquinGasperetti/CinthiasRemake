@@ -88,7 +88,7 @@ fun OutOfMovesDialog(
                     .fillMaxWidth()
                     .background(
                         Brush.horizontalGradient(
-                            colors = listOf(Color(0xFF4A1212), Color(0xFFB71C1C), Color(0xFF4A1212))
+                            colors = listOf(Color(0xFF0E3A8A), Color(0xFFD62B2B), Color(0xFF0E3A8A))
                         )
                     )
                     .padding(vertical = 14.dp, horizontal = 16.dp),
@@ -132,7 +132,7 @@ fun OutOfMovesDialog(
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Surface(
-                                color = Color(0xFF140E12),
+                                color = Color(0xFF0D2E73),
                                 shape = RoundedCornerShape(12.dp),
                                 border = BorderStroke(1.5.dp, Color(0xFFEF5350)),
                                 modifier = Modifier.size(56.dp)
@@ -189,7 +189,7 @@ fun OutOfMovesDialog(
                     val lostRelics = winStreak.coerceIn(1, 3)
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
-                        color = Color(0xFF2B1212),
+                        color = Color(0xFF1A2B5C),
                         shape = RoundedCornerShape(14.dp),
                         border = BorderStroke(2.dp, Color(0xFFFF7043))
                     ) {

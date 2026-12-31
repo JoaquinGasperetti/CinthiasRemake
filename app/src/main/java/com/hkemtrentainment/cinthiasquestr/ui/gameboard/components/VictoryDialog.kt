@@ -111,7 +111,7 @@ fun VictoryDialog(
                     .fillMaxWidth()
                     .background(
                         Brush.horizontalGradient(
-                            colors = listOf(Color(0xFF1B5E20), Color(0xFF2E7D32), Color(0xFF1B5E20))
+                            colors = listOf(Color(0xFF0E3A8A), Color(0xFF1D62D6), Color(0xFF0E3A8A))
                         )
                     )
                     .padding(vertical = 14.dp, horizontal = 16.dp),
@@ -173,7 +173,7 @@ fun VictoryDialog(
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Surface(
-                            color = Color(0xFF161014),
+                            color = Color(0xFF0D2E73),
                             shape = RoundedCornerShape(14.dp),
                             border = BorderStroke(1.5.dp, MedievalPalette.GoldBright),
                             modifier = Modifier.size(64.dp)

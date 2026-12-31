@@ -79,35 +79,36 @@ import kotlin.math.sin
  * - Bronce antiguo, oro real y contornos de tinta negra (`cinthia_idle_01.png`)
  */
 object MedievalPalette {
-    val InkOutline = Color(0xFF140D0B)
-    val DungeonAbyss = Color(0xFF19182D)
-    val IronDark = Color(0xFF25213B)
-    val IronSlate = Color(0xFF39345A)
-    val IronHighlight = Color(0xFF514B78)
+    // Paleta Royal Match: Azul Zafiro brillante, Oro pulido y Crema cálida
+    val InkOutline = Color(0xFF0B2559)
+    val DungeonAbyss = Color(0xFF0A245C)
+    val IronDark = Color(0xFF0F357D)
+    val IronSlate = Color(0xFF1B57C2)
+    val IronHighlight = Color(0xFF3478F6)
 
-    val BrassFrame = Color(0xFF8C734B)
-    val BrassDark = Color(0xFF59462B)
-    val GoldBright = Color(0xFFFFD54F)
-    val GoldMid = Color(0xFFF59E0B)
-    val GoldDeep = Color(0xFFB45309)
+    val BrassFrame = Color(0xFFE0A422)
+    val BrassDark = Color(0xFF9C6606)
+    val GoldBright = Color(0xFFFFE16B)
+    val GoldMid = Color(0xFFF6B92A)
+    val GoldDeep = Color(0xFFC27B08)
 
-    val ParchmentLight = Color(0xFFFFF3DA)
-    val ParchmentMid = Color(0xFFF7DFB8)
-    val ParchmentDark = Color(0xFFEBC999)
-    val ParchmentTextDark = Color(0xFF2B1B14)
-    val ParchmentTextMuted = Color(0xFF5C4033)
+    val ParchmentLight = Color(0xFFFFFBF0)
+    val ParchmentMid = Color(0xFFFFF3D4)
+    val ParchmentDark = Color(0xFFF5DFAF)
+    val ParchmentTextDark = Color(0xFF3B2412)
+    val ParchmentTextMuted = Color(0xFF6B4A2E)
 
-    val EmeraldTop = Color(0xFF34C759)
-    val EmeraldBottom = Color(0xFF1E8E3E)
-    val EmeraldLip = Color(0xFF0F4D20)
+    val EmeraldTop = Color(0xFF4BE36E)
+    val EmeraldBottom = Color(0xFF1FA845)
+    val EmeraldLip = Color(0xFF0E6826)
 
-    val CrimsonTop = Color(0xFFEF5350)
-    val CrimsonBottom = Color(0xFFC62828)
-    val CrimsonLip = Color(0xFF6E1111)
+    val CrimsonTop = Color(0xFFFF5F5F)
+    val CrimsonBottom = Color(0xFFD62B2B)
+    val CrimsonLip = Color(0xFF8A1414)
 
-    val CobaltTop = Color(0xFF29B6F6)
-    val CobaltBottom = Color(0xFF0277BD)
-    val CobaltLip = Color(0xFF013A5E)
+    val CobaltTop = Color(0xFF4DA3FF)
+    val CobaltBottom = Color(0xFF1661D8)
+    val CobaltLip = Color(0xFF0A3787)
 }
 
 enum class ArcadeButtonStyle(
@@ -806,6 +807,8 @@ fun BoosterCanvasIcon(
             BoosterType.HAMMER -> drawWarHammer()
             BoosterType.DYNAMITE -> drawRoyalBomb()
             BoosterType.SHUFFLE -> drawArcaneShuffle()
+            BoosterType.ARROW -> drawRoyalArrow()
+            BoosterType.CANNON -> drawRoyalCannon()
         }
     }
 }
@@ -1063,4 +1066,80 @@ fun RoyalCrownIcon(modifier: Modifier = Modifier, size: Dp = 22.dp) {
         )
         drawCircle(color = Color(0xFFE53935), radius = w * 0.07f, center = Offset(w * 0.50f, h * 0.60f))
     }
+}
+
+private fun DrawScope.drawRoyalArrow() {
+    val w = size.width
+    val h = size.height
+    val midY = h * 0.5f
+    // Cuerpo de flecha horizontal dorada/azul estilo Royal Match
+    drawLine(
+        color = Color(0xFF0B2559),
+        start = Offset(w * 0.12f, midY),
+        end = Offset(w * 0.88f, midY),
+        strokeWidth = w * 0.20f,
+        cap = StrokeCap.Round
+    )
+    drawLine(
+        color = Color(0xFFFFD54F),
+        start = Offset(w * 0.14f, midY),
+        end = Offset(w * 0.86f, midY),
+        strokeWidth = w * 0.12f,
+        cap = StrokeCap.Round
+    )
+    // Punta derecha
+    val rightTip = Path().apply {
+        moveTo(w * 0.94f, midY)
+        lineTo(w * 0.66f, h * 0.24f)
+        lineTo(w * 0.66f, h * 0.76f)
+        close()
+    }
+    drawPath(rightTip, Color(0xFFFF5252))
+    drawPath(rightTip, Color(0xFF0B2559), style = Stroke(width = w * 0.05f, join = StrokeJoin.Round))
+    // Punta izquierda
+    val leftTip = Path().apply {
+        moveTo(w * 0.06f, midY)
+        lineTo(w * 0.34f, h * 0.24f)
+        lineTo(w * 0.34f, h * 0.76f)
+        close()
+    }
+    drawPath(leftTip, Color(0xFF40C4FF))
+    drawPath(leftTip, Color(0xFF0B2559), style = Stroke(width = w * 0.05f, join = StrokeJoin.Round))
+}
+
+private fun DrawScope.drawRoyalCannon() {
+    val w = size.width
+    val h = size.height
+    val midX = w * 0.5f
+    // Flecha / Cañón vertical estilo Royal Match
+    drawLine(
+        color = Color(0xFF0B2559),
+        start = Offset(midX, h * 0.12f),
+        end = Offset(midX, h * 0.88f),
+        strokeWidth = w * 0.20f,
+        cap = StrokeCap.Round
+    )
+    drawLine(
+        color = Color(0xFFFFD54F),
+        start = Offset(midX, h * 0.14f),
+        end = Offset(midX, h * 0.86f),
+        strokeWidth = w * 0.12f,
+        cap = StrokeCap.Round
+    )
+    val topTip = Path().apply {
+        moveTo(midX, h * 0.06f)
+        lineTo(w * 0.24f, h * 0.34f)
+        lineTo(w * 0.76f, h * 0.34f)
+        close()
+    }
+    drawPath(topTip, Color(0xFFFF5252))
+    drawPath(topTip, Color(0xFF0B2559), style = Stroke(width = w * 0.05f, join = StrokeJoin.Round))
+    val botTip = Path().apply {
+        moveTo(midX, h * 0.94f)
+        lineTo(w * 0.24f, h * 0.66f)
+        lineTo(w * 0.76f, h * 0.66f)
+        close()
+    }
+    drawPath(botTip, Color(0xFF40C4FF))
+    drawPath(botTip, Color(0xFF0B2559), style = Stroke(width = w * 0.05f, join = StrokeJoin.Round))
 }

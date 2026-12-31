@@ -45,6 +45,7 @@ import androidx.compose.ui.window.Dialog
 import com.hkemtrentainment.cinthiasquestr.R
 import com.hkemtrentainment.cinthiasquestr.ads.RewardedAdActionButton
 import com.hkemtrentainment.cinthiasquestr.data.BoardShape
+import com.hkemtrentainment.cinthiasquestr.data.ObjectiveType
 import com.hkemtrentainment.cinthiasquestr.data.PlayerRepository
 import com.hkemtrentainment.cinthiasquestr.data.WorldRepository
 import com.hkemtrentainment.cinthiasquestr.ui.components.ArcadeButtonStyle
@@ -91,7 +92,7 @@ fun LevelDetailDialog(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Brush.horizontalGradient(world.gradientColors))
+                    .background(Brush.verticalGradient(listOf(Color(0xFF3385FF), Color(0xFF1D62D6), Color(0xFF0E3A8A))))
                     .padding(horizontal = 18.dp, vertical = 14.dp)
             ) {
                 IconButton(
@@ -194,7 +195,7 @@ fun LevelDetailDialog(
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
-                                    text = "META REAL",
+                                    text = if (levelConfig.objectives.isNotEmpty()) "OBJETIVO (${levelConfig.objectives.size})" else "META REAL",
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = Color(0xFFD7CCC8)

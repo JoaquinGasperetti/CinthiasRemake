@@ -367,6 +367,7 @@ fun GameBoardScreen(
                     level = gameState.level,
                     coins = gameState.coins,
                     winStreak = gameState.winStreak,
+                    objectives = gameState.objectives,
                     onPauseClick = {
                         viewModel.cancelActiveBooster()
                         showPauseDialog = true
@@ -594,7 +595,7 @@ fun GameBoardScreen(
                             }
                         }
 
-                        // Pasada 2: Bisel metálico de bronce y acento del mundo alrededor de las celdas activas
+                        // Pasada 2: Bisel dorado pulido estilo Royal Match
                         for (r in 0 until 8) {
                             for (c in 0 until 8) {
                                 if (!activeShape.isCellActive(r, c)) continue
@@ -604,14 +605,14 @@ fun GameBoardScreen(
                                 val bottom = ((r + 1) * totalH / 8f)
 
                                 drawRoundRect(
-                                    brush = Brush.linearGradient(
+                                    brush = Brush.verticalGradient(
                                         colors = listOf(
-                                            MedievalPalette.ParchmentDark,
-                                            MedievalPalette.BrassFrame,
-                                            worldConfig.primaryColor.copy(alpha = 0.85f)
+                                            Color(0xFFFFE16B),
+                                            Color(0xFFE5A01D),
+                                            Color(0xFF9C6606)
                                         ),
-                                        start = Offset(left, top),
-                                        end = Offset(right, bottom)
+                                        startY = top - midPad,
+                                        endY = bottom + midPad
                                     ),
                                     topLeft = Offset(left - midPad, top - midPad),
                                     size = Size((right - left) + midPad * 2f, (bottom - top) + midPad * 2f),
@@ -620,7 +621,7 @@ fun GameBoardScreen(
                             }
                         }
 
-                        // Pasada 3: Fondo de piedra y casillas individuales (con damero sutil para legibilidad)
+                        // Pasada 3: Damero limpio azul/crema estilo Royal Match + capa de Césped Real
                         for (r in 0 until 8) {
                             for (c in 0 until 8) {
                                 if (!activeShape.isCellActive(r, c)) continue
@@ -630,30 +631,39 @@ fun GameBoardScreen(
                                 val bottom = ((r + 1) * totalH / 8f).roundToInt()
                                 val cellW = right - left
                                 val cellH = bottom - top
+                                val obs = gameState.obstacleGrid.getOrNull(r)?.getOrNull(c) ?: BoardObstacle.NONE
+                                val obsLayers = gameState.obstacleLayerGrid.getOrNull(r)?.getOrNull(c) ?: 0
 
-                                drawRect(
-                                    color = Color(0xFF3B2621),
-                                    topLeft = Offset(left.toFloat(), top.toFloat()),
-                                    size = Size(cellW.toFloat(), cellH.toFloat())
+                                val cellColor = if ((r + c) % 2 == 0) Color(0xFFEDF4FF) else Color(0xFFD2E4FA)
+                                drawRoundRect(
+                                    color = cellColor,
+                                    topLeft = Offset(left.toFloat() + 0.5f, top.toFloat() + 0.5f),
+                                    size = Size((cellW - 1).toFloat(), (cellH - 1).toFloat()),
+                                    cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx())
                                 )
 
-                                drawImage(
-                                    image = boardCellBitmap,
-                                    dstOffset = IntOffset(left, top),
-                                    dstSize = IntSize(cellW, cellH)
-                                )
-
-                                if ((r + c) % 2 == 0) {
-                                    drawRect(
-                                        color = Color.White.copy(alpha = 0.045f),
-                                        topLeft = Offset(left.toFloat() + 1f, top.toFloat() + 1f),
-                                        size = Size((cellW - 2).toFloat(), (cellH - 2).toFloat())
+                                // Obstáculo CÉSPED REAL (bajo la gema)
+                                if (obs == BoardObstacle.GRASS && obsLayers > 0) {
+                                    drawRoundRect(
+                                        brush = Brush.verticalGradient(
+                                            listOf(Color(0xFF66BB6A), Color(0xFF2E7D32))
+                                        ),
+                                        topLeft = Offset(left.toFloat() + 2f, top.toFloat() + 2f),
+                                        size = Size((cellW - 4).toFloat(), (cellH - 4).toFloat()),
+                                        cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx())
                                     )
-                                } else {
-                                    drawRect(
-                                        color = Color.Black.copy(alpha = 0.06f),
-                                        topLeft = Offset(left.toFloat() + 1f, top.toFloat() + 1f),
-                                        size = Size((cellW - 2).toFloat(), (cellH - 2).toFloat())
+                                    drawRoundRect(
+                                        color = Color(0xFFA5D6A7).copy(alpha = 0.7f),
+                                        topLeft = Offset(left.toFloat() + 4f, top.toFloat() + 4f),
+                                        size = Size((cellW - 8).toFloat(), (cellH - 8).toFloat() * 0.35f),
+                                        cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx())
+                                    )
+                                    drawRoundRect(
+                                        color = Color(0xFF1B5E20),
+                                        topLeft = Offset(left.toFloat() + 2f, top.toFloat() + 2f),
+                                        size = Size((cellW - 4).toFloat(), (cellH - 4).toFloat()),
+                                        cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx()),
+                                        style = Stroke(width = 1.5.dp.toPx())
                                     )
                                 }
                             }
@@ -791,6 +801,45 @@ fun GameBoardScreen(
                                 val bottom = ((r + 1) * totalH / 8f).roundToInt()
                                 val cellWidth = with(LocalDensity.current) { (right - left).toDp() }
                                 val cellHeight = with(LocalDensity.current) { (bottom - top).toDp() }
+
+                                val obs = gameState.obstacleGrid.getOrNull(r)?.getOrNull(c) ?: BoardObstacle.NONE
+                                val obsLayers = gameState.obstacleLayerGrid.getOrNull(r)?.getOrNull(c) ?: 0
+                                if (obs == BoardObstacle.BOX && obsLayers > 0) {
+                                    Box(
+                                        modifier = Modifier
+                                            .offset { IntOffset(left, top) }
+                                            .size(cellWidth, cellHeight)
+                                            .padding(2.dp)
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .background(
+                                                Brush.verticalGradient(
+                                                    if (obsLayers >= 2) listOf(Color(0xFF8D5524), Color(0xFF5C3317))
+                                                    else listOf(Color(0xFFC68642), Color(0xFF8D5524))
+                                                )
+                                            )
+                                            .border(2.dp, Color(0xFF3E2723), RoundedCornerShape(8.dp)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Canvas(modifier = Modifier.fillMaxSize().padding(3.dp)) {
+                                            drawLine(Color(0xFF5C3317), Offset(0f, 0f), Offset(size.width, size.height), strokeWidth = 3.dp.toPx())
+                                            drawLine(Color(0xFF5C3317), Offset(size.width, 0f), Offset(0f, size.height), strokeWidth = 3.dp.toPx())
+                                            drawRect(Color(0xFF4E2A0C), style = Stroke(width = 2.dp.toPx()))
+                                        }
+                                        if (obsLayers >= 2) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(18.dp)
+                                                    .clip(CircleShape)
+                                                    .background(Color(0xFF3E2723))
+                                                    .border(1.dp, Color(0xFFFFE16B), CircleShape),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Text("$obsLayers", color = Color(0xFFFFE16B), fontSize = 11.sp, fontWeight = FontWeight.Black)
+                                            }
+                                        }
+                                    }
+                                    continue
+                                }
 
                                 val piece = gameState.grid.getOrNull(r)?.getOrNull(c)
                                 if (piece != null && !piece.isEmpty && !piece.isBlocked) {
@@ -1230,7 +1279,7 @@ fun BoosterBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 2.dp, horizontal = 24.dp),
+            .padding(vertical = 2.dp, horizontal = 14.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -1241,10 +1290,16 @@ fun BoosterBar(
             onClick = { onBoosterClick(BoosterType.HAMMER) }
         )
         BoosterItem(
-            type = BoosterType.DYNAMITE,
-            count = inventory[BoosterType.DYNAMITE] ?: 0,
-            isActive = activeBooster == BoosterType.DYNAMITE,
-            onClick = { onBoosterClick(BoosterType.DYNAMITE) }
+            type = BoosterType.ARROW,
+            count = inventory[BoosterType.ARROW] ?: 0,
+            isActive = activeBooster == BoosterType.ARROW,
+            onClick = { onBoosterClick(BoosterType.ARROW) }
+        )
+        BoosterItem(
+            type = BoosterType.CANNON,
+            count = inventory[BoosterType.CANNON] ?: 0,
+            isActive = activeBooster == BoosterType.CANNON,
+            onClick = { onBoosterClick(BoosterType.CANNON) }
         )
         BoosterItem(
             type = BoosterType.SHUFFLE,

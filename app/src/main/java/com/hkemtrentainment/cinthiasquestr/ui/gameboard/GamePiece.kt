@@ -31,7 +31,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -88,15 +92,26 @@ enum class GamePieceType(
 
 enum class GamePiecePowerUp {
     NONE,
-    LINE_BLASTER,
-    EXPLOSIVE_BOMB,
-    COLOR_BOMB
+    LINE_BLASTER,   // Compatibilidad con reliquias existentes (cruz)
+    ROCKET_H,       // Cohete Horizontal (4 en línea) -> limpia fila completa
+    ROCKET_V,       // Cohete Vertical (4 en línea) -> limpia columna completa
+    PROPELLER,      // Hélice (cuadrado 2x2) -> vuela a un objetivo estratégico
+    EXPLOSIVE_BOMB, // TNT (5 en L/T) -> radio de 2 casillas (5x5)
+    COLOR_BOMB      // Bola de Luz (5 en línea) -> limpia todo un color
+}
+
+enum class BoardObstacle {
+    NONE,
+    GRASS, // Césped real bajo la gema
+    BOX    // Caja de madera bloqueando la celda (1 o 2 capas)
 }
 
 enum class BoosterType(val displayName: String, val priceCoins: Int) {
     HAMMER("Martillo", 100),
-    DYNAMITE("Dinamita", 150),
-    SHUFFLE("Barajar", 120)
+    ARROW("Flecha", 140),
+    CANNON("Cañón", 140),
+    SHUFFLE("Bufón", 120),
+    DYNAMITE("Dinamita", 150)
 }
 
 /** Animation frames share the same padded canvas and foot position. */
@@ -216,7 +231,10 @@ data class GamePiece(
     val activeDrawableResId: Int
         get() = when (powerUp) {
             GamePiecePowerUp.NONE -> type.drawableResId
-            GamePiecePowerUp.LINE_BLASTER -> type.lineBlasterResId
+            GamePiecePowerUp.LINE_BLASTER,
+            GamePiecePowerUp.ROCKET_H,
+            GamePiecePowerUp.ROCKET_V -> type.lineBlasterResId
+            GamePiecePowerUp.PROPELLER -> type.drawableResId
             GamePiecePowerUp.EXPLOSIVE_BOMB -> type.explosiveBombResId
             GamePiecePowerUp.COLOR_BOMB -> R.drawable.color_bomb
         }
@@ -391,7 +409,10 @@ fun GamePieceItem(
                     isSelected -> Color(0xFFFFEA00)
                     isHinted -> Color(0xFF80D8FF)
                     piece.powerUp == GamePiecePowerUp.COLOR_BOMB -> Color(0xFFE040FB)
-                    piece.powerUp == GamePiecePowerUp.LINE_BLASTER -> Color(0xFF40C4FF)
+                    piece.powerUp == GamePiecePowerUp.LINE_BLASTER ||
+                        piece.powerUp == GamePiecePowerUp.ROCKET_H ||
+                        piece.powerUp == GamePiecePowerUp.ROCKET_V -> Color(0xFF40C4FF)
+                    piece.powerUp == GamePiecePowerUp.PROPELLER -> Color(0xFF69F0AE)
                     else -> Color(0xFFFFD700)
                 }
             )
@@ -404,6 +425,20 @@ fun GamePieceItem(
             colorFilter = hitFlashColorFilter,
             modifier = Modifier.fillMaxSize()
         )
+
+        // Indicadores visuales Royal Match para Cohetes direccionales y Hélice 2x2
+        when (piece.powerUp) {
+            GamePiecePowerUp.ROCKET_H -> {
+                RoyalRocketBadge(isHorizontal = true)
+            }
+            GamePiecePowerUp.ROCKET_V -> {
+                RoyalRocketBadge(isHorizontal = false)
+            }
+            GamePiecePowerUp.PROPELLER -> {
+                RoyalPropellerOverlay(accentColor = gemAccentColor)
+            }
+            else -> {}
+        }
     }
 }
 
@@ -458,6 +493,122 @@ private fun PowerUpGlow(
                         style = Stroke(width = 2.dp.toPx())
                     )
                 }
+            }
+    )
+}
+
+@Composable
+private fun RoyalRocketBadge(isHorizontal: Boolean) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .drawBehind {
+                val w = size.width
+                val h = size.height
+                val cx = w / 2f
+                val cy = h / 2f
+                if (isHorizontal) {
+                    drawLine(
+                        color = Color(0xFF0B2559),
+                        start = Offset(w * 0.14f, cy),
+                        end = Offset(w * 0.86f, cy),
+                        strokeWidth = 6.dp.toPx(),
+                        cap = StrokeCap.Round
+                    )
+                    drawLine(
+                        color = Color(0xFFFFEA00),
+                        start = Offset(w * 0.16f, cy),
+                        end = Offset(w * 0.84f, cy),
+                        strokeWidth = 3.2.dp.toPx(),
+                        cap = StrokeCap.Round
+                    )
+                    val right = Path().apply {
+                        moveTo(w * 0.94f, cy)
+                        lineTo(w * 0.72f, cy - h * 0.18f)
+                        lineTo(w * 0.72f, cy + h * 0.18f)
+                        close()
+                    }
+                    val left = Path().apply {
+                        moveTo(w * 0.06f, cy)
+                        lineTo(w * 0.28f, cy - h * 0.18f)
+                        lineTo(w * 0.28f, cy + h * 0.18f)
+                        close()
+                    }
+                    drawPath(right, Color(0xFFFF5252))
+                    drawPath(right, Color.White, style = Stroke(width = 1.5.dp.toPx(), join = StrokeJoin.Round))
+                    drawPath(left, Color(0xFF40C4FF))
+                    drawPath(left, Color.White, style = Stroke(width = 1.5.dp.toPx(), join = StrokeJoin.Round))
+                } else {
+                    drawLine(
+                        color = Color(0xFF0B2559),
+                        start = Offset(cx, h * 0.14f),
+                        end = Offset(cx, h * 0.86f),
+                        strokeWidth = 6.dp.toPx(),
+                        cap = StrokeCap.Round
+                    )
+                    drawLine(
+                        color = Color(0xFFFFEA00),
+                        start = Offset(cx, h * 0.16f),
+                        end = Offset(cx, h * 0.84f),
+                        strokeWidth = 3.2.dp.toPx(),
+                        cap = StrokeCap.Round
+                    )
+                    val top = Path().apply {
+                        moveTo(cx, h * 0.06f)
+                        lineTo(cx - w * 0.18f, h * 0.28f)
+                        lineTo(cx + w * 0.18f, h * 0.28f)
+                        close()
+                    }
+                    val bot = Path().apply {
+                        moveTo(cx, h * 0.94f)
+                        lineTo(cx - w * 0.18f, h * 0.72f)
+                        lineTo(cx + w * 0.18f, h * 0.72f)
+                        close()
+                    }
+                    drawPath(top, Color(0xFFFF5252))
+                    drawPath(top, Color.White, style = Stroke(width = 1.5.dp.toPx(), join = StrokeJoin.Round))
+                    drawPath(bot, Color(0xFF40C4FF))
+                    drawPath(bot, Color.White, style = Stroke(width = 1.5.dp.toPx(), join = StrokeJoin.Round))
+                }
+            }
+    )
+}
+
+@Composable
+private fun RoyalPropellerOverlay(accentColor: Color) {
+    val transition = rememberInfiniteTransition(label = "propellerSpin")
+    val spinDeg by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2200, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "spinDeg"
+    )
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .drawBehind {
+                val r = size.minDimension * 0.42f
+                rotate(degrees = spinDeg, pivot = center) {
+                    repeat(4) { i ->
+                        rotate(degrees = i * 90f, pivot = center) {
+                            drawOval(
+                                color = Color.White.copy(alpha = 0.92f),
+                                topLeft = Offset(center.x - r * 0.22f, center.y - r * 0.96f),
+                                size = androidx.compose.ui.geometry.Size(r * 0.44f, r * 0.86f)
+                            )
+                            drawOval(
+                                color = accentColor.copy(alpha = 0.95f),
+                                topLeft = Offset(center.x - r * 0.15f, center.y - r * 0.88f),
+                                size = androidx.compose.ui.geometry.Size(r * 0.30f, r * 0.72f)
+                            )
+                        }
+                    }
+                }
+                drawCircle(color = Color(0xFF0B2559), radius = r * 0.26f, center = center)
+                drawCircle(color = Color(0xFFFFE16B), radius = r * 0.18f, center = center)
             }
     )
 }
