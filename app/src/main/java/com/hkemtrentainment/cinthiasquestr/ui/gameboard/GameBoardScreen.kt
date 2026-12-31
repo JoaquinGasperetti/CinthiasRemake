@@ -355,8 +355,18 @@ fun GameBoardScreen(
         val totalWidth = maxWidth
         val totalHeight = maxHeight
 
+        val currentWorldBgRes = remember(selectedLevel) {
+            when (WorldRepository.getWorldForLevel(selectedLevel).id) {
+                1 -> R.drawable.bg_world_1_forest
+                2 -> R.drawable.bg_world_2_desert
+                3 -> R.drawable.bg_world_3_crystal
+                4 -> R.drawable.bg_world_4_candy
+                5 -> R.drawable.bg_world_5_volcano
+                else -> R.drawable.bg_game
+            }
+        }
         Image(
-            painter = painterResource(id = R.drawable.bg_game),
+            painter = painterResource(id = currentWorldBgRes),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()

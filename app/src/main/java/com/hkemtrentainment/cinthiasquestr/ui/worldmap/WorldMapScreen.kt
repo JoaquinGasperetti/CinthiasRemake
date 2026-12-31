@@ -278,11 +278,21 @@ fun WorldMapScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
+            val selectedWorldBgRes = remember(uiState.selectedWorld.id) {
+                when (uiState.selectedWorld.id) {
+                    1 -> R.drawable.bg_world_1_forest
+                    2 -> R.drawable.bg_world_2_desert
+                    3 -> R.drawable.bg_world_3_crystal
+                    4 -> R.drawable.bg_world_4_candy
+                    5 -> R.drawable.bg_world_5_volcano
+                    else -> R.drawable.bg_game
+                }
+            }
             Image(
-                painter = painterResource(id = R.drawable.bg_game),
+                painter = painterResource(id = selectedWorldBgRes),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                alpha = 0.45f,
+                alpha = 0.78f,
                 modifier = Modifier.fillMaxSize()
             )
 

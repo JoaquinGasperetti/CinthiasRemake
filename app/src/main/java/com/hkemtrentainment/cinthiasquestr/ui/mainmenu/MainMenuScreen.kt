@@ -508,11 +508,11 @@ fun MainMenuScreen(
                             viewModel.openShop()
                         }
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Store,
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_royal_shop),
                             contentDescription = "Tienda",
-                            tint = Color.White,
-                            modifier = Modifier.size(30.dp)
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.size(38.dp)
                         )
                     }
 
@@ -528,11 +528,11 @@ fun MainMenuScreen(
                             viewModel.openModal(ActiveHubModal.TUTORIAL_GUIDE)
                         }
                     ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.Help,
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_royal_guide),
                             contentDescription = "Guía",
-                            tint = Color.White,
-                            modifier = Modifier.size(30.dp)
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.size(38.dp)
                         )
                     }
                 }
@@ -1029,11 +1029,11 @@ private fun RoyalBottomNavBar(
             isSelected = false,
             onClick = onShopClick
         ) {
-            Icon(
-                imageVector = Icons.Default.Store,
+            Image(
+                painter = painterResource(id = R.drawable.ic_royal_shop),
                 contentDescription = "Tienda",
-                tint = Color(0xFFFFE599),
-                modifier = Modifier.size(26.dp)
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(30.dp)
             )
         }
 
@@ -1043,11 +1043,11 @@ private fun RoyalBottomNavBar(
             isSelected = true,
             onClick = {}
         ) {
-            Icon(
-                imageVector = Icons.Default.Home,
+            Image(
+                painter = painterResource(id = R.drawable.ic_royal_home),
                 contentDescription = "Inicio",
-                tint = Color.White,
-                modifier = Modifier.size(28.dp)
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(32.dp)
             )
         }
 
@@ -1057,11 +1057,11 @@ private fun RoyalBottomNavBar(
             isSelected = false,
             onClick = onMapClick
         ) {
-            Icon(
-                imageVector = Icons.Default.Map,
+            Image(
+                painter = painterResource(id = R.drawable.ic_royal_map),
                 contentDescription = "Mapa",
-                tint = Color(0xFFFFE599),
-                modifier = Modifier.size(26.dp)
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(30.dp)
             )
         }
     }

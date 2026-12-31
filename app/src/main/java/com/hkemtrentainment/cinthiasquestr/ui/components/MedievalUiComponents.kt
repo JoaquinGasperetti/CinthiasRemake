@@ -58,6 +58,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -589,33 +591,12 @@ fun TorchEmbersOverlay(modifier: Modifier = Modifier) {
  */
 @Composable
 fun GoldCoinIcon(modifier: Modifier = Modifier, size: Dp = 20.dp) {
-    Canvas(modifier = modifier.size(size)) {
-        val r = this.size.minDimension / 2f
-        val c = center
-        drawCircle(color = MedievalPalette.InkOutline, radius = r, center = c)
-        drawCircle(
-            brush = Brush.linearGradient(
-                colors = listOf(Color(0xFFFFF176), Color(0xFFFFB300), Color(0xFFE65100))
-            ),
-            radius = r * 0.86f,
-            center = c
-        )
-        drawCircle(
-            color = Color(0xFFFFF8E1).copy(alpha = 0.7f),
-            radius = r * 0.64f,
-            center = c,
-            style = Stroke(width = r * 0.12f)
-        )
-        // Rombo central grabado
-        val path = Path().apply {
-            moveTo(c.x, c.y - r * 0.38f)
-            lineTo(c.x + r * 0.30f, c.y)
-            lineTo(c.x, c.y + r * 0.38f)
-            lineTo(c.x - r * 0.30f, c.y)
-            close()
-        }
-        drawPath(path = path, color = Color(0xFFFFF59D))
-    }
+    Image(
+        painter = painterResource(id = R.drawable.ic_royal_coin),
+        contentDescription = null,
+        contentScale = ContentScale.Fit,
+        modifier = modifier.size(size)
+    )
 }
 
 /**
@@ -627,36 +608,15 @@ fun RoyalStarIcon(
     modifier: Modifier = Modifier,
     size: Dp = 20.dp
 ) {
-    Canvas(modifier = modifier.size(size)) {
-        val outerR = this.size.minDimension * 0.48f
-        val innerR = outerR * 0.44f
-        val starPath = createStarPath(center.x, center.y, outerR, innerR)
-
-        drawPath(
-            path = starPath,
-            color = MedievalPalette.InkOutline,
-            style = Stroke(width = this.size.minDimension * 0.14f, join = StrokeJoin.Round)
-        )
-        drawPath(
-            path = starPath,
-            brush = if (filled) {
-                Brush.verticalGradient(
-                    colors = listOf(Color(0xFFFFF59D), Color(0xFFFFCA28), Color(0xFFF57F17))
-                )
-            } else {
-                Brush.verticalGradient(
-                    colors = listOf(Color(0xFF4F434A), Color(0xFF2E252A))
-                )
-            }
-        )
-        if (filled) {
-            drawCircle(
-                color = Color.White.copy(alpha = 0.65f),
-                radius = outerR * 0.16f,
-                center = Offset(center.x - outerR * 0.12f, center.y - outerR * 0.15f)
-            )
-        }
-    }
+    val colorFilter = if (filled) null else ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+    Image(
+        painter = painterResource(id = R.drawable.ic_royal_star),
+        contentDescription = null,
+        contentScale = ContentScale.Fit,
+        colorFilter = colorFilter,
+        alpha = if (filled) 1f else 0.42f,
+        modifier = modifier.size(size)
+    )
 }
 
 private fun createStarPath(cx: Float, cy: Float, outerR: Float, innerR: Float): Path {
@@ -679,34 +639,12 @@ private fun createStarPath(cx: Float, cy: Float, outerR: Float, innerR: Float): 
  */
 @Composable
 fun StreakFlameIcon(modifier: Modifier = Modifier, size: Dp = 20.dp) {
-    Canvas(modifier = modifier.size(size)) {
-        val w = this.size.width
-        val h = this.size.height
-        val outerFlame = Path().apply {
-            moveTo(w * 0.5f, h * 0.06f)
-            cubicTo(w * 0.88f, h * 0.32f, w * 0.92f, h * 0.72f, w * 0.5f, h * 0.94f)
-            cubicTo(w * 0.08f, h * 0.72f, w * 0.12f, h * 0.32f, w * 0.5f, h * 0.06f)
-            close()
-        }
-        drawPath(
-            path = outerFlame,
-            color = MedievalPalette.InkOutline,
-            style = Stroke(width = w * 0.12f, join = StrokeJoin.Round)
-        )
-        drawPath(
-            path = outerFlame,
-            brush = Brush.verticalGradient(
-                colors = listOf(Color(0xFFFFCA28), Color(0xFFFF5722), Color(0xFFD32F2F))
-            )
-        )
-        val innerFlame = Path().apply {
-            moveTo(w * 0.5f, h * 0.34f)
-            cubicTo(w * 0.72f, h * 0.52f, w * 0.70f, h * 0.78f, w * 0.5f, h * 0.88f)
-            cubicTo(w * 0.30f, h * 0.78f, w * 0.28f, h * 0.52f, w * 0.5f, h * 0.34f)
-            close()
-        }
-        drawPath(path = innerFlame, color = Color(0xFFFFF59D))
-    }
+    Image(
+        painter = painterResource(id = R.drawable.ic_royal_flame),
+        contentDescription = null,
+        contentScale = ContentScale.Fit,
+        modifier = modifier.size(size)
+    )
 }
 
 /**
@@ -719,75 +657,13 @@ fun TreasureChestIcon(
     modifier: Modifier = Modifier,
     size: Dp = 28.dp
 ) {
-    Canvas(modifier = modifier.size(size)) {
-        val w = this.size.width
-        val h = this.size.height
-        val bodyColor = if (isRoyalGold) Color(0xFFC62828) else Color(0xFF6D4C41)
-        val trimColor = Color(0xFFFFCA28)
-
-        if (isOpen) {
-            // Resplandor de tesoro abierto
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color(0xFFFFF59D).copy(alpha = 0.8f), Color.Transparent)
-                ),
-                radius = w * 0.55f,
-                center = Offset(w * 0.5f, h * 0.45f)
-            )
-        }
-
-        // Base del cofre
-        drawRoundRect(
-            color = MedievalPalette.InkOutline,
-            topLeft = Offset(w * 0.10f, h * 0.42f),
-            size = Size(w * 0.80f, h * 0.48f),
-            cornerRadius = CornerRadius(w * 0.10f)
-        )
-        drawRoundRect(
-            color = bodyColor,
-            topLeft = Offset(w * 0.14f, h * 0.46f),
-            size = Size(w * 0.72f, h * 0.40f),
-            cornerRadius = CornerRadius(w * 0.07f)
-        )
-
-        // Tapa del cofre
-        val lidTop = if (isOpen) h * 0.14f else h * 0.22f
-        drawRoundRect(
-            color = MedievalPalette.InkOutline,
-            topLeft = Offset(w * 0.08f, lidTop),
-            size = Size(w * 0.84f, h * 0.28f),
-            cornerRadius = CornerRadius(w * 0.12f)
-        )
-        drawRoundRect(
-            color = bodyColor.copy(red = (bodyColor.red * 1.12f).coerceAtMost(1f)),
-            topLeft = Offset(w * 0.12f, lidTop + h * 0.04f),
-            size = Size(w * 0.76f, h * 0.20f),
-            cornerRadius = CornerRadius(w * 0.08f)
-        )
-
-        // Bandas metálicas doradas y cerradura
-        drawRect(
-            color = trimColor,
-            topLeft = Offset(w * 0.22f, lidTop + h * 0.04f),
-            size = Size(w * 0.09f, h * 0.62f)
-        )
-        drawRect(
-            color = trimColor,
-            topLeft = Offset(w * 0.69f, lidTop + h * 0.04f),
-            size = Size(w * 0.09f, h * 0.62f)
-        )
-        drawRoundRect(
-            color = trimColor,
-            topLeft = Offset(w * 0.41f, h * 0.38f),
-            size = Size(w * 0.18f, h * 0.22f),
-            cornerRadius = CornerRadius(w * 0.04f)
-        )
-        drawCircle(
-            color = MedievalPalette.InkOutline,
-            radius = w * 0.035f,
-            center = Offset(w * 0.5f, h * 0.49f)
-        )
-    }
+    Image(
+        painter = painterResource(id = R.drawable.ic_royal_chest),
+        contentDescription = null,
+        contentScale = ContentScale.Fit,
+        alpha = if (isOpen) 1f else 0.94f,
+        modifier = modifier.size(size)
+    )
 }
 
 /**
@@ -993,46 +869,12 @@ fun KnightShieldIcon(
  */
 @Composable
 fun QuestScrollIcon(modifier: Modifier = Modifier, size: Dp = 26.dp) {
-    Canvas(modifier = modifier.size(size)) {
-        val w = this.size.width
-        val h = this.size.height
-        drawRoundRect(
-            color = MedievalPalette.InkOutline,
-            topLeft = Offset(w * 0.16f, h * 0.10f),
-            size = Size(w * 0.68f, h * 0.80f),
-            cornerRadius = CornerRadius(w * 0.10f)
-        )
-        drawRoundRect(
-            color = Color(0xFFF6EAD4),
-            topLeft = Offset(w * 0.20f, h * 0.14f),
-            size = Size(w * 0.60f, h * 0.72f),
-            cornerRadius = CornerRadius(w * 0.08f)
-        )
-        // Rodillos superior e inferior de madera y oro
-        drawRoundRect(
-            color = Color(0xFFFFB300),
-            topLeft = Offset(w * 0.10f, h * 0.10f),
-            size = Size(w * 0.80f, h * 0.13f),
-            cornerRadius = CornerRadius(w * 0.06f)
-        )
-        drawRoundRect(
-            color = Color(0xFFFFB300),
-            topLeft = Offset(w * 0.10f, h * 0.77f),
-            size = Size(w * 0.80f, h * 0.13f),
-            cornerRadius = CornerRadius(w * 0.06f)
-        )
-        // Líneas de escritura
-        for (i in 0..2) {
-            val y = h * (0.36f + i * 0.13f)
-            drawLine(
-                color = Color(0xFF5D4037),
-                start = Offset(w * 0.30f, y),
-                end = Offset(w * 0.70f, y),
-                strokeWidth = w * 0.06f,
-                cap = StrokeCap.Round
-            )
-        }
-    }
+    Image(
+        painter = painterResource(id = R.drawable.ic_royal_scroll),
+        contentDescription = null,
+        contentScale = ContentScale.Fit,
+        modifier = modifier.size(size)
+    )
 }
 
 /**
@@ -1040,32 +882,12 @@ fun QuestScrollIcon(modifier: Modifier = Modifier, size: Dp = 26.dp) {
  */
 @Composable
 fun RoyalCrownIcon(modifier: Modifier = Modifier, size: Dp = 22.dp) {
-    Canvas(modifier = modifier.size(size)) {
-        val w = this.size.width
-        val h = this.size.height
-        val crown = Path().apply {
-            moveTo(w * 0.12f, h * 0.78f)
-            lineTo(w * 0.08f, h * 0.30f)
-            lineTo(w * 0.32f, h * 0.52f)
-            lineTo(w * 0.50f, h * 0.18f)
-            lineTo(w * 0.68f, h * 0.52f)
-            lineTo(w * 0.92f, h * 0.30f)
-            lineTo(w * 0.88f, h * 0.78f)
-            close()
-        }
-        drawPath(
-            path = crown,
-            color = MedievalPalette.InkOutline,
-            style = Stroke(width = w * 0.12f, join = StrokeJoin.Round)
-        )
-        drawPath(
-            path = crown,
-            brush = Brush.verticalGradient(
-                colors = listOf(Color(0xFFFFF176), Color(0xFFFFB300), Color(0xFFE65100))
-            )
-        )
-        drawCircle(color = Color(0xFFE53935), radius = w * 0.07f, center = Offset(w * 0.50f, h * 0.60f))
-    }
+    Image(
+        painter = painterResource(id = R.drawable.ic_royal_crown),
+        contentDescription = null,
+        contentScale = ContentScale.Fit,
+        modifier = modifier.size(size)
+    )
 }
 
 private fun DrawScope.drawRoyalArrow() {
