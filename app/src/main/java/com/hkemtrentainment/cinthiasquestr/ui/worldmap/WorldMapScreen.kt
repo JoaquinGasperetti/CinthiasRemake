@@ -299,7 +299,7 @@ fun WorldMapScreen(
                 1 -> R.drawable.bg_world_1_forest
                 2 -> R.drawable.bg_world_2_desert
                 3 -> R.drawable.bg_world_3_crystal
-                4 -> R.drawable.bg_world_4_candy
+                4 -> R.drawable.bg_world_4_market
                 5 -> R.drawable.bg_world_5_volcano
                 else -> R.drawable.bg_game
             }

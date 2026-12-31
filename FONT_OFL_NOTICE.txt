@@ -1,0 +1,7 @@
+SIL Open Font License (OFL) 1.1 Notice
+-------------------------------------
+Cinzel (cinzel_regular.ttf, cinzel_bold.ttf) - Copyright (c) The Cinzel Project Authors (Natanael Gama).
+Nunito (nunito_regular.ttf, nunito_bold.ttf) - Copyright (c) The Nunito Project Authors (Vernon Adams, Cyreal, Jacques Le Bailly).
+
+Both fonts are licensed under the SIL Open Font License, Version 1.1.
+Full license text: https://openfontlicense.org/

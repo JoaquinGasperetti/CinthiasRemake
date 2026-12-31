@@ -367,7 +367,7 @@ fun GameBoardScreen(
                 1 -> R.drawable.bg_world_1_forest
                 2 -> R.drawable.bg_world_2_desert
                 3 -> R.drawable.bg_world_3_crystal
-                4 -> R.drawable.bg_world_4_candy
+                4 -> R.drawable.bg_world_4_market
                 5 -> R.drawable.bg_world_5_volcano
                 else -> R.drawable.bg_game
             }
@@ -377,6 +377,12 @@ fun GameBoardScreen(
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()
+        )
+        // Oscurecimiento suave (26%) para mejorar la legibilidad del tablero sobre el fondo
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.26f))
         )
 
         Scaffold(
@@ -484,10 +490,12 @@ fun GameBoardScreen(
                             translationX = shakeOffset.value.x
                             translationY = shakeOffset.value.y
                         }
-                        .then(
-                            if (isSelectingBoosterTarget) {
-                                Modifier.border(3.dp, MedievalPalette.GoldBright, RoundedCornerShape(16.dp))
-                            } else Modifier
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(Color(0xFF0A1D47).copy(alpha = 0.56f))
+                        .border(
+                            width = if (isSelectingBoosterTarget) 3.dp else 1.5.dp,
+                            color = if (isSelectingBoosterTarget) MedievalPalette.GoldBright else MedievalPalette.GoldMid.copy(alpha = 0.55f),
+                            shape = RoundedCornerShape(18.dp)
                         )
                 ) {
                     val boardCellBitmap = ImageBitmap.imageResource(id = R.drawable.board_cell)
@@ -569,30 +577,7 @@ fun GameBoardScreen(
                                     cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx())
                                 )
 
-                                // Obstáculo CÉSPED REAL (bajo la gema)
-                                if (obs == BoardObstacle.GRASS && obsLayers > 0) {
-                                    drawRoundRect(
-                                        brush = Brush.verticalGradient(
-                                            listOf(Color(0xFF66BB6A), Color(0xFF2E7D32))
-                                        ),
-                                        topLeft = Offset(left.toFloat() + 2f, top.toFloat() + 2f),
-                                        size = Size((cellW - 4).toFloat(), (cellH - 4).toFloat()),
-                                        cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx())
-                                    )
-                                    drawRoundRect(
-                                        color = Color(0xFFA5D6A7).copy(alpha = 0.7f),
-                                        topLeft = Offset(left.toFloat() + 4f, top.toFloat() + 4f),
-                                        size = Size((cellW - 8).toFloat(), (cellH - 8).toFloat() * 0.35f),
-                                        cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx())
-                                    )
-                                    drawRoundRect(
-                                        color = Color(0xFF1B5E20),
-                                        topLeft = Offset(left.toFloat() + 2f, top.toFloat() + 2f),
-                                        size = Size((cellW - 4).toFloat(), (cellH - 4).toFloat()),
-                                        cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx()),
-                                        style = Stroke(width = 1.5.dp.toPx())
-                                    )
-                                }
+                                // El sprite grass_tile se dibuja debajo de la gema en la capa Compose
                             }
                         }
                     }
@@ -731,40 +716,29 @@ fun GameBoardScreen(
 
                                 val obs = gameState.obstacleGrid.getOrNull(r)?.getOrNull(c) ?: BoardObstacle.NONE
                                 val obsLayers = gameState.obstacleLayerGrid.getOrNull(r)?.getOrNull(c) ?: 0
-                                if (obs == BoardObstacle.BOX && obsLayers > 0) {
-                                    Box(
+                                if (obs == BoardObstacle.GRASS && obsLayers > 0) {
+                                    Image(
+                                        painter = painterResource(id = R.drawable.grass_tile),
+                                        contentDescription = "Césped",
+                                        contentScale = ContentScale.Fit,
                                         modifier = Modifier
                                             .offset { IntOffset(left, top) }
                                             .size(cellWidth, cellHeight)
-                                            .padding(2.dp)
-                                            .clip(RoundedCornerShape(8.dp))
-                                            .background(
-                                                Brush.verticalGradient(
-                                                    if (obsLayers >= 2) listOf(Color(0xFF8D5524), Color(0xFF5C3317))
-                                                    else listOf(Color(0xFFC68642), Color(0xFF8D5524))
-                                                )
-                                            )
-                                            .border(2.dp, Color(0xFF3E2723), RoundedCornerShape(8.dp)),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Canvas(modifier = Modifier.fillMaxSize().padding(3.dp)) {
-                                            drawLine(Color(0xFF5C3317), Offset(0f, 0f), Offset(size.width, size.height), strokeWidth = 3.dp.toPx())
-                                            drawLine(Color(0xFF5C3317), Offset(size.width, 0f), Offset(0f, size.height), strokeWidth = 3.dp.toPx())
-                                            drawRect(Color(0xFF4E2A0C), style = Stroke(width = 2.dp.toPx()))
-                                        }
-                                        if (obsLayers >= 2) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(18.dp)
-                                                    .clip(CircleShape)
-                                                    .background(Color(0xFF3E2723))
-                                                    .border(1.dp, Color(0xFFFFE16B), CircleShape),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Text("$obsLayers", color = Color(0xFFFFE16B), fontSize = 11.sp, fontWeight = FontWeight.Black)
-                                            }
-                                        }
-                                    }
+                                            .padding(1.dp)
+                                    )
+                                }
+                                if (obs == BoardObstacle.BOX && obsLayers > 0) {
+                                    Image(
+                                        painter = painterResource(
+                                            id = if (obsLayers >= 2) R.drawable.box_2 else R.drawable.box_1
+                                        ),
+                                        contentDescription = "Caja",
+                                        contentScale = ContentScale.Fit,
+                                        modifier = Modifier
+                                            .offset { IntOffset(left, top) }
+                                            .size(cellWidth, cellHeight)
+                                            .padding(1.dp)
+                                    )
                                     continue
                                 }
 
@@ -841,6 +815,7 @@ fun GameBoardScreen(
                                             isHinted = isHinted,
                                             isInvalidShake = isInvalidShake,
                                             isHitFlash = isHitFlash,
+                                            reducedMotion = gameState.reducedMotion,
                                             modifier = Modifier
                                                 .offset { renderOffset }
                                                 .size(cellWidth, cellHeight)
@@ -935,6 +910,34 @@ fun GameBoardScreen(
                             boardInnerSizePx = totalW
                         )
                     }
+                }
+            }
+        }
+
+        // Aparición breve y grande de Cinthia en combos de 3 o más (no bloquea toques ni tapa el tablero)
+        if (gameState.lastMatchCombo >= 3 && !gameState.isGameWon && !gameState.isGameOver) {
+            var showComboPop by remember(gameState.lastMatchCombo) { mutableStateOf(true) }
+            LaunchedEffect(gameState.lastMatchCombo) {
+                showComboPop = true
+                kotlinx.coroutines.delay(if (gameState.reducedMotion) 750L else 1050L)
+                showComboPop = false
+            }
+            if (showComboPop) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 128.dp, end = 6.dp)
+                        .size(118.dp)
+                        .zIndex(8f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CinthiaAnimatedPortrait(
+                        state = CinthiaState.CHEERING,
+                        gameplayFraming = true,
+                        warmRimGlow = true,
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize()
+                    )
                 }
             }
         }

@@ -340,8 +340,8 @@ object WorldRepository {
         ),
         WorldConfig(
             id = 4,
-            name = "Reino de Caramelos",
-            description = "Palacios dulces y montañas de golosinas encantadas.",
+            name = "Mercado Real",
+            description = "Puestos medievales, tapices dorados y especias del reino.",
             primaryColor = Color(0xFFC2185B),
             secondaryColor = Color(0xFFF48FB1),
             gradientColors = listOf(Color(0xFF880E4F), Color(0xFFC2185B), Color(0xFFD81B60)),
@@ -504,37 +504,37 @@ object WorldRepository {
             prePlacedRelics = listOf(PrePlacedRelic(2, 3, GamePiecePowerUp.EXPLOSIVE_BOMB))
         ),
 
-        // Mundo 4: Reino de Caramelos (Niveles 16-20)
+        // Mundo 4: Mercado Real (Niveles 16-20)
         16 to LevelBlueprint(
-            title = "Corazón de Frambuesa",
+            title = "Puesto de Rubíes",
             shape = BoardShape.HEART_CHARM,
             targetScore = 6850,
             moves = 14,
             colors = ALL_SIX_COLORS
         ),
         17 to LevelBlueprint(
-            title = "Cruz de Caramelo",
+            title = "Cruz del Mercado",
             shape = BoardShape.ROYAL_CROSS,
             targetScore = 7100,
             moves = 14,
             colors = ALL_SIX_COLORS
         ),
         18 to LevelBlueprint(
-            title = "Alas de Azúcar",
+            title = "Estandarte de Seda",
             shape = BoardShape.BUTTERFLY_WINGS,
             targetScore = 7400,
             moves = 13,
             colors = ALL_SIX_COLORS
         ),
         19 to LevelBlueprint(
-            title = "Copa de Néctar",
+            title = "Cáliz de Especias",
             shape = BoardShape.CHALICE_GRAIL,
             targetScore = 7650,
             moves = 13,
             colors = ALL_SIX_COLORS
         ),
         20 to LevelBlueprint(
-            title = "Corona de Mazapán",
+            title = "Corona del Mercader",
             shape = BoardShape.CROWN_OF_FIRE,
             targetScore = 8000,
             moves = 13,

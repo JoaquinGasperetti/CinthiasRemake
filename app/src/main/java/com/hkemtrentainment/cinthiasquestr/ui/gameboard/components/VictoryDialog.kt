@@ -154,10 +154,11 @@ fun VictoryDialog(
                             color = Color(0xFF0D2E73),
                             shape = RoundedCornerShape(14.dp),
                             border = BorderStroke(1.5.dp, MedievalPalette.GoldBright),
-                            modifier = Modifier.size(64.dp)
+                            modifier = Modifier.size(84.dp)
                         ) {
                             CinthiaAnimatedPortrait(
                                 state = CinthiaState.CHEERING,
+                                warmRimGlow = true,
                                 contentDescription = "Cinthia Victoriosa",
                                 modifier = Modifier
                                     .fillMaxSize()

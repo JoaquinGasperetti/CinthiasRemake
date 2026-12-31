@@ -147,10 +147,11 @@ fun OutOfMovesDialog(
                                 color = Color(0xFF0D2E73),
                                 shape = RoundedCornerShape(12.dp),
                                 border = BorderStroke(1.5.dp, Color(0xFFEF5350)),
-                                modifier = Modifier.size(56.dp)
+                                modifier = Modifier.size(78.dp)
                             ) {
                                 CinthiaAnimatedPortrait(
                                     state = CinthiaState.SAD,
+                                    warmRimGlow = true,
                                     contentDescription = "Cinthia Triste",
                                     modifier = Modifier
                                         .fillMaxSize()

@@ -121,7 +121,7 @@ fun GameTopBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(104.dp),
+                .height(116.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -169,7 +169,7 @@ fun GameTopBar(
             // 2. ARCO CENTRAL CON CINTHIA (equivalente al Rey Robert de Royal Match)
             Box(
                 modifier = Modifier
-                    .width(98.dp)
+                    .width(108.dp)
                     .fillMaxHeight()
                     .shadow(8.dp, RoundedCornerShape(topStart = 48.dp, topEnd = 48.dp, bottomStart = 18.dp, bottomEnd = 18.dp))
                     .clip(RoundedCornerShape(topStart = 48.dp, topEnd = 48.dp, bottomStart = 18.dp, bottomEnd = 18.dp))
@@ -199,6 +199,7 @@ fun GameTopBar(
                 CinthiaAnimatedPortrait(
                     state = cinthiaState,
                     gameplayFraming = true,
+                    warmRimGlow = true,
                     contentDescription = "Cinthia",
                     modifier = Modifier
                         .fillMaxSize()

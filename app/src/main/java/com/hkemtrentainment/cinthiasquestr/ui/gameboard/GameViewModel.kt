@@ -204,7 +204,7 @@ class GameViewModel(
                 _uiState.update {
                     it.copy(
                         hintCells = setOf(initialHint.first, initialHint.second),
-                        cinthiaSpeech = "💡 ¡Desliza las gemas iluminadas!"
+                        cinthiaSpeech = "¡Desliza las gemas iluminadas!"
                     )
                 }
             }
@@ -269,7 +269,7 @@ class GameViewModel(
                 _uiState.update {
                     it.copy(
                         hintCells = setOf(hintPair.first, hintPair.second),
-                        cinthiaSpeech = "💡 ¡Combina las casillas brillantes!"
+                        cinthiaSpeech = "¡Combina las casillas brillantes!"
                     )
                 }
             }
@@ -445,15 +445,15 @@ class GameViewModel(
                 it.copy(
                     streakStarterCount = count,
                     cinthiaState = CinthiaState.CHEERING,
-                    cinthiaSpeech = "🔥 ¡Racha x$winStreak! +$count Power-Up${if (count > 1) "s" else ""}",
-                    streakBannerText = "🔥 RACHA DE VICTORIAS x$winStreak · +$count POWER-UP${if (count > 1) "S" else ""} INICIAL${if (count > 1) "ES" else ""}"
+                    cinthiaSpeech = "¡Racha x$winStreak! +$count Power-Up${if (count > 1) "s" else ""}",
+                    streakBannerText = " RACHA DE VICTORIAS x$winStreak · +$count POWER-UP${if (count > 1) "S" else ""} INICIAL${if (count > 1) "ES" else ""}"
                 )
             }
             delay(2600)
             _uiState.update {
                 it.copy(
                     streakBannerText = null,
-                    cinthiaSpeech = if (it.cinthiaSpeech?.startsWith("🔥 ¡Racha") == true) null else it.cinthiaSpeech,
+                    cinthiaSpeech = if (it.cinthiaSpeech?.startsWith("¡Racha") == true) null else it.cinthiaSpeech,
                     cinthiaState = if (it.isGameWon) CinthiaState.CHEERING
                     else if (it.isGameOver) CinthiaState.SAD
                     else if (it.movesLeft <= 5) CinthiaState.WORRIED
@@ -474,7 +474,7 @@ class GameViewModel(
                     _uiState.update {
                         it.copy(
                             hintCells = setOf(hintPair.first, hintPair.second),
-                            cinthiaSpeech = "💡 ¡Prueba combinar aquí!"
+                            cinthiaSpeech = "¡Prueba combinar aquí!"
                         )
                     }
                 }
@@ -1317,10 +1317,10 @@ class GameViewModel(
             }
             val nextSpeech = when {
                 state.isGameWon || state.isGameOver -> state.cinthiaSpeech
-                state.movesLeft == 1 -> "⚠️ ¡Último movimiento!"
+                state.movesLeft == 1 -> "¡Último movimiento!"
                 state.movesLeft in 2..3 && state.objectives.any { !it.isCompleted } -> {
                     val rem = state.objectives.sumOf { it.remaining }
-                    if (rem <= 6) "🔥 ¡Faltan solo $rem objetivos!" else null
+                    if (rem <= 6) "¡Faltan solo $rem objetivos!" else null
                 }
                 else -> null
             }
@@ -1686,7 +1686,7 @@ class GameViewModel(
         _uiState.update {
             it.copy(
                 boardState = BoardState.SHUFFLING,
-                cinthiaSpeech = "🔄 ¡Barajando gemas!"
+                cinthiaSpeech = "¡Barajando gemas!"
             )
         }
         delay(420)
@@ -1747,7 +1747,7 @@ class GameViewModel(
                     it.copy(
                         boardState = BoardState.BONUS_FINALE,
                         cinthiaState = CinthiaState.CHEERING,
-                        cinthiaSpeech = "🎉 ¡BONUS DE MOVIMIENTOS!"
+                        cinthiaSpeech = "¡BONUS DE MOVIMIENTOS!"
                     )
                 }
                 for (step in 1..movesToConvert) {
@@ -1808,7 +1808,7 @@ class GameViewModel(
                     hintCells = emptySet(),
                     tutorialCoachStep = 0,
                     cinthiaState = CinthiaState.CHEERING,
-                    cinthiaSpeech = "👑 ¡Victoria Real!",
+                    cinthiaSpeech = "¡Victoria Real!",
                     earnedStars = stars,
                     earnedCoinsReward = coinReward,
                     doubleCoinsClaimed = false,
@@ -1847,7 +1847,7 @@ class GameViewModel(
                     hitFlashCells = emptySet(),
                     matchParticles = emptySet(),
                     cinthiaState = CinthiaState.SAD,
-                    cinthiaSpeech = "💔 ¡Estuvimos tan cerca!"
+                    cinthiaSpeech = "¡Estuvimos tan cerca!"
                 )
             }
             // Secuencia de sonidos de Derrota y Público
@@ -1919,7 +1919,7 @@ class GameViewModel(
                 lastMatchCombo = 0,
                 winStreak = restoredStreak,
                 cinthiaState = CinthiaState.CHEERING,
-                cinthiaSpeech = "💪 ¡+$count movimientos extra!"
+                cinthiaSpeech = "¡+$count movimientos extra!"
             )
         }
         viewModelScope.launch {
@@ -1936,7 +1936,7 @@ class GameViewModel(
     }
 
     /**
-     * Permite continuar con +5 movimientos usando monedas (80 🪙) cuando el jugador está en zona Near-Miss
+     * Permite continuar con +5 movimientos usando monedas (80 monedas) cuando el jugador está en zona Near-Miss
      * y quiere salvar su Racha de Victorias.
      */
     fun continueWithCoins(cost: Int = 80, extraMoves: Int = 5) {
@@ -1978,7 +1978,7 @@ class GameViewModel(
                     isGameOver = false,
                     isGameWon = false,
                     cinthiaState = CinthiaState.IDLE,
-                    cinthiaSpeech = "⚔️ ¡Nuevo intento!",
+                    cinthiaSpeech = "¡Nuevo intento!",
                     lastMatchCombo = 0,
                     matchParticles = emptySet(),
                     hitFlashCells = emptySet(),
@@ -2262,7 +2262,7 @@ class GameViewModel(
             row = center.first.toFloat(),
             col = center.second.toFloat(),
             pointsText = "+$points",
-            calloutText = if (boosterUsed == BoosterType.DYNAMITE) "💥 ¡BOOM!" else "🔨 ¡GOLPE!",
+            calloutText = if (boosterUsed == BoosterType.DYNAMITE) "¡BOOM!" else "¡GOLPE!",
             colorHex = 0xFFFFD700L,
             scaleMultiplier = 1.25f
         )
